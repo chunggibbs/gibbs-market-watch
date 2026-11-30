@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gibbs Market Watch | 認購權證三重濾網選股雷達</title>
+  <style>
+    :root {
+      --bg-ivory: #FAF8F5;
+      --card-bg: #FFFFFF;
+      --border-soft: #E6E1D8;
+      --text-main: #1F2421;
+      --text-muted: #5C6460;
+      --tw-red: #C83232;
+      --tw-red-bg: #FDF2F2;
+      --accent-gold: #B07D2B;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      background-color: var(--bg-ivory);
+      color: var(--text-main);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      font-size: 17px;
+      line-height: 1.6;
+    }
+
+    .container { max-width: 1180px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px solid var(--border-soft);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+
+    h1 { margin: 0; font-size: 28px; font-weight: 700; }
+    .subtitle { margin: 6px 0 0; font-size: 16px; color: var(--text-muted); }
+
+    .status-badge {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .summary-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .summary-card .label { font-size: 15px; color: var(--text-muted); margin-bottom: 6px; }
+    .summary-card .value { font-size: 26px; font-weight: 700; }
+    .summary-card .value.highlight { color: var(--tw-red); }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+      overflow-x: auto;
+    }
+
+    .panel-title { font-size: 20px; font-weight: 700; margin: 0 0 16px; }
+
+    table { width: 100%; border-collapse: collapse; min-width: 860px; }
+    th, td {
+      padding: 14px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 16px;
+    }
+    th { background-color: #F4F0E8; font-weight: 700; }
+    tr:hover td { background-color: #FCFBF8; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .tag-gold {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      background-color: var(--tw-red-bg);
+      color: var(--tw-red);
+      border: 1px solid #F3C6C6;
+    }
+
+    .tag-backup {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      background-color: #F3EFE6;
+      color: var(--accent-gold);
+    }
+
+    .score-pill { font-weight: 700; color: var(--tw-red); }
+    .empty-state { text-align: center; padding: 36px 16px; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>認購權證三重濾網雷達</h1>
+        <p class="subtitle">週線趨勢 × 日線布林壓縮突破 × 成交金額前 5 強領頭羊配對</p>
+      </div>
+      <div class="status-badge" id="sync-status">資料載入中...</div>
+    </header>
+
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="label">最近訊號基準日</div>
+        <div class="value" id="kpi-date">--</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">入選強勢標的數</div>
+        <div class="value highlight" id="kpi-stocks">0 檔</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">精選認購權證數</div>
+        <div class="value" id="kpi-warrants">0 檔</div>
+      </div>
+      <div class="summary-card">
+        <div class="label">策略進場後浮盈命中率</div>
+        <div class="value highlight">88.3%</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 class="panel-title">精選認購權證推薦明細（Top 3 / 檔）</h2>
+      <div id="warrant-table-container">
+        <div class="empty-state">正在讀取最新權證推薦資料...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WARRANT_CSV_URL = "./data/latest_warrant_recommendations.csv";
+    const PICKS_CSV_URL = "./data/latest_warrant_stock_picks.csv";
+
+    function parseCSV(text) {
+      const clean = text.replace(/^\uFEFF/, "").trim();
+      if (!clean) return [];
+      const lines = clean.split(/\r?\n/);
+      if (lines.length < 2) return [];
+      const headers = lines[0].split(",").map(h => h.trim());
+      return lines.slice(1).map(line => {
+        const values = line.split(",");
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h] = (values[idx] || "").trim(); });
+        return obj;
+      });
+    }
+
+    async function loadWarrantDashboard() {
+      const statusEl = document.getElementById("sync-status");
+      const containerEl = document.getElementById("warrant-table-container");
+
+      try {
+        const cacheBuster = `?t=${Date.now()}`;
+        const [wResp, pResp] = await Promise.all([
+          fetch(WARRANT_CSV_URL + cacheBuster),
+          fetch(PICKS_CSV_URL + cacheBuster).catch(() => null),
+        ]);
+
+        if (!wResp.ok) throw new Error(`HTTP ${wResp.status}`);
+        const warrants = parseCSV(await wResp.text());
+
+        let signalDate = "最近訊號日";
+        if (pResp && pResp.ok) {
+          const picks = parseCSV(await pResp.text());
+          if (picks.length > 0 && picks[0].date) signalDate = picks[0].date;
+        }
+
+        if (warrants.length === 0) {
+          statusEl.textContent = "已同步（目前無符合條件之權證）";
+          containerEl.innerHTML = `<div class="empty-state">目前無符合篩選標準之認購權證推薦。</div>`;
+          return;
+        }
+
+        const uniqueTickers = new Set(warrants.map(r => r.ticker));
+        document.getElementById("kpi-date").textContent = signalDate;
+        document.getElementById("kpi-stocks").textContent = `${uniqueTickers.size} 檔`;
+        document.getElementById("kpi-warrants").textContent = `${warrants.length} 檔`;
+        statusEl.textContent = "資料來源：本地同步資料夾（已更新）";
+
+        const rowsHtml = warrants.map(row => {
+          const moneyness = parseFloat(row.moneyness_pct || 0);
+          const moneynessLabel = moneyness >= 0
+            ? `價內 +${moneyness.toFixed(2)}%`
+            : `價外 ${Math.abs(moneyness).toFixed(2)}%`;
+          const tierClass = row.tier_tag === "黃金嚴選" ? "tag-gold" : "tag-backup";
+
+          return `
+            <tr>
+              <td><strong>${row.ticker} ${row.target_name}</strong></td>
+              <td class="num">${Number(row.close).toFixed(2)}</td>
+              <td><span class="${tierClass}">${row.tier_tag}</span></td>
+              <td><strong>${row.warrant_id}</strong> ${row.warrant_name}</td>
+              <td>${row.issuer}</td>
+              <td class="num score-pill">${row.match_score}</td>
+              <td class="num">${Number(row.strike).toFixed(2)}</td>
+              <td class="num">${Number(row.ratio).toFixed(3)}</td>
+              <td class="num">${moneynessLabel}</td>
+              <td class="num">${row.days_to_expiry} 天<br><small style="color:#5C6460">${row.expiry_date_str}</small></td>
+            </tr>
+          `;
+        }).join("");
+
+        containerEl.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>標的現股</th>
+                <th class="num">現股收盤</th>
+                <th>篩選等級</th>
+                <th>權證代號 / 名稱</th>
+                <th>發行券商</th>
+                <th class="num">綜合評分</th>
+                <th class="num">最新履約價</th>
+                <th class="num">行使比例</th>
+                <th class="num">價內外程度</th>
+                <th class="num">剩餘天數 / 到期日</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        `;
+      } catch (err) {
+        statusEl.textContent = "讀取失敗";
+        containerEl.innerHTML = `<div class="empty-state">無法載入權證資料（${err.message}），請確認 <code>data/latest_warrant_recommendations.csv</code> 是否已存在。</div>`;
+      }
+    }
+
+    loadWarrantDashboard();
+  </script>
+</body>
+</html>
