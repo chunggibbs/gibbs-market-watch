@@ -7,7 +7,7 @@
 :root{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:#fff;background:#101820}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
 main{width:min(100%,650px);text-align:center}h1{font-size:clamp(26px,6vw,40px);letter-spacing:.12em;margin:0 0 8px}header p{color:#a6b7cc;margin:0 0 20px}
-.nav-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px;margin:0 auto 24px;background:#162232;border-radius:14px;border:1px solid #29384d}
+.nav-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:6px;margin:0 auto 24px;background:#162232;border-radius:14px;border:1px solid #29384d}
 .nav-tab{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;color:#a6b7cc;text-decoration:none;font-size:15px;font-weight:700;letter-spacing:.06em;transition:background .15s,color .15s}
 .nav-tab:hover{color:#fff;background:#1e293b}
 .nav-tab.active{background:#25354c;color:#fff;box-shadow:0 2px 10px #0004}
@@ -59,6 +59,7 @@ main{width:min(100%,650px);text-align:center}h1{font-size:clamp(26px,6vw,40px);l
 <nav class="nav-tabs" aria-label="頁面切換">
   <a class="nav-tab active" href="index.html" aria-current="page">市場總覽</a>
   <a class="nav-tab" href="strategy.html">策略選股</a>
+  <a class="nav-tab" href="warrant.html">認購權證</a>
 </nav>
 <section class="card" id="card"><button class="chart-toggle" type="button" data-chart="fx" aria-expanded="false" aria-controls="chart-fx">USD / TWD <span class="chevron" aria-hidden="true">⌄</span></button><div class="rate-line"><div class="rate" id="rate">—</div>
 <div class="status"><span class="light" aria-hidden="true"></span><span id="status">讀取資料中…</span></div></div>
