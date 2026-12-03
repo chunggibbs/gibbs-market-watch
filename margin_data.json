@@ -3,7 +3,7 @@
   "dataset": "TaiwanStockTotalMarginPurchaseShortSale",
   "name": "MarginPurchaseMoney",
   "unit": "TWD 100 million (億元)",
-  "updated_at_taipei": "2026-12-02T19:27:28+08:00",
+  "updated_at_taipei": "2026-12-03T23:24:23+08:00",
   "data": [
     {
       "date": "2024-11-01",
@@ -3040,6 +3040,18 @@
       "today_balance": 4340.52,
       "yesterday_balance": 4310.65,
       "daily_change": 29.88
+    },
+    {
+      "date": "2026-12-02",
+      "today_balance": 4341.8,
+      "yesterday_balance": 4340.52,
+      "daily_change": 1.27
+    },
+    {
+      "date": "2026-12-03",
+      "today_balance": 4378.92,
+      "yesterday_balance": 4341.8,
+      "daily_change": 37.12
     }
   ]
 }
