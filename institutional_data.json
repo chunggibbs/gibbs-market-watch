@@ -2,13 +2,13 @@
   "source": "FinMind",
   "dataset": "TaiwanStockTotalInstitutionalInvestors",
   "unit": "TWD 100 million (億元)",
-  "updated_at_taipei": "2026-12-02T15:06:53+08:00",
+  "updated_at_taipei": "2026-12-03T19:51:55+08:00",
   "foreign_sell_alert": {
     "type": "foreign_sell_over_threshold",
-    "date": "2026-12-01",
+    "date": "2026-12-03",
     "triggered": false,
     "threshold_100m": -1000.0,
-    "actual_100m": 17.6069,
+    "actual_100m": 343.7684,
     "severity": "none",
     "icon": "",
     "message": ""
@@ -2445,6 +2445,62 @@
         "triggered": false,
         "threshold_100m": -1000.0,
         "actual_100m": 17.6069,
+        "severity": "none",
+        "icon": "",
+        "message": ""
+      }
+    },
+    {
+      "date": "2026-12-02",
+      "foreign_investor": {
+        "buy_100m": 3878.6985,
+        "sell_100m": 3881.3697,
+        "net_buy_100m": -2.6712
+      },
+      "investment_trust": {
+        "buy_100m": 438.0799,
+        "sell_100m": 388.939,
+        "net_buy_100m": 49.1409
+      },
+      "dealer_self": {
+        "buy_100m": 102.3331,
+        "sell_100m": 134.4657,
+        "net_buy_100m": -32.1326
+      },
+      "foreign_sell_alert": {
+        "type": "foreign_sell_over_threshold",
+        "date": "2026-12-02",
+        "triggered": false,
+        "threshold_100m": -1000.0,
+        "actual_100m": -2.6712,
+        "severity": "none",
+        "icon": "",
+        "message": ""
+      }
+    },
+    {
+      "date": "2026-12-03",
+      "foreign_investor": {
+        "buy_100m": 3096.7179,
+        "sell_100m": 2752.9495,
+        "net_buy_100m": 343.7684
+      },
+      "investment_trust": {
+        "buy_100m": 311.0433,
+        "sell_100m": 218.7205,
+        "net_buy_100m": 92.3228
+      },
+      "dealer_self": {
+        "buy_100m": 96.6668,
+        "sell_100m": 54.4425,
+        "net_buy_100m": 42.2244
+      },
+      "foreign_sell_alert": {
+        "type": "foreign_sell_over_threshold",
+        "date": "2026-12-03",
+        "triggered": false,
+        "threshold_100m": -1000.0,
+        "actual_100m": 343.7684,
         "severity": "none",
         "icon": "",
         "message": ""
