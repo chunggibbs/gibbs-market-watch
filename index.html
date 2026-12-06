@@ -274,7 +274,7 @@ window.chartData={};
   if(rows.length<2){host.textContent=key==='fx'?'目前匯率 JSON 尚未提供每日歷史資料，需先補入歷史匯率才能顯示折線圖。':'有效歷史資料不足，暫時無法顯示走勢圖。';return;}
   const W=600,H=250,L=65,R=16,T=14,B=38,iw=W-L-R,ih=H-T-B;
   const vals=rows.flatMap(r=>config.series.map(z=>z.read(r)));
-  let min=Math.min(...vals),max=Math.max(...vals);if(key!=='fx'&&key!=='margin'){min=Math.min(min,0);max=Math.max(max,0)}
+  let min=Math.min(...vals),max=Math.max(...vals);if(key!=='fx'&&key!=='margin'&&key!=='futures'){min=Math.min(min,0);max=Math.max(max,0)}
   let pad=(max-min)*.1||Math.max(Math.abs(max)*.05,1);min-=pad;max+=pad;
   const x=i=>L+(rows.length===1?0:i*iw/(rows.length-1));
   const y=v=>T+(max-v)*ih/(max-min);
