@@ -2,33 +2,44 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101820"><title>認購權證 · Gibbs Market Watch</title>
+<meta name="theme-color" content="#101820"><title>權證雷達 · Gibbs Market Watch</title>
 <style>
 :root{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:#fff;background:#101820}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:flex;justify-content:center;padding:24px}
-main{width:min(100%,860px);text-align:center}
+main{width:min(100%,920px);text-align:center}
 h1{font-size:clamp(26px,6vw,40px);letter-spacing:.12em;margin:0 0 8px}
 header p{color:#a6b7cc;margin:0 0 20px}
 
 /* 三頁面切換導覽列 */
-.nav-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:6px;margin:0 auto 22px;max-width:650px;background:#162232;border-radius:14px;border:1px solid #29384d}
+.nav-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:6px;margin:0 auto 18px;max-width:650px;background:#162232;border-radius:14px;border:1px solid #29384d}
 .nav-tab{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;color:#a6b7cc;text-decoration:none;font-size:15px;font-weight:700;letter-spacing:.06em;transition:background .15s,color .15s}
 .nav-tab:hover{color:#fff;background:#1e293b}
 .nav-tab.active{background:#25354c;color:#fff;box-shadow:0 2px 10px #0004}
+
+/* 認購 / 認售 雙模式切換列 */
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px;margin:0 auto 22px;max-width:440px;background:#142030;border-radius:12px;border:1px solid #29384d}
+.mode-btn{border:0;border-radius:9px;min-height:42px;background:transparent;color:#9ab0c9;font-family:inherit;font-size:15px;font-weight:800;letter-spacing:.05em;cursor:pointer;transition:all .15s}
+.mode-btn:hover{color:#fff;background:#1e2d42}
+.mode-btn.active-call{background:rgba(239,68,68,.22);color:#fca5a5;border:1px solid rgba(239,68,68,.45)}
+.mode-btn.active-put{background:rgba(16,185,129,.22);color:#6ee7b7;border:1px solid rgba(16,185,129,.45)}
 
 /* 上方 3 欄指標卡片 */
 .kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
 .kpi-card{background:#1e293b;border-radius:16px;padding:20px 14px;box-shadow:0 8px 28px #0003;border:1px solid #29384d}
 .kpi-label{color:#9ab0c9;font-size:13px;margin-bottom:6px;letter-spacing:.04em}
 .kpi-val{font-size:clamp(20px,4.5vw,28px);font-weight:800;font-variant-numeric:tabular-nums;color:#fff}
-.kpi-val.highlight{color:#ff8585}
+.kpi-val.call-hl{color:#ff8585}
+.kpi-val.put-hl{color:#34d399}
 
 /* 主內容區塊 */
 .card{background:#1e293b;border-radius:18px;padding:26px 22px;box-shadow:0 12px 40px #0004;text-align:left}
 .card-header{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-.caption{color:#b7c8de;letter-spacing:.1em;font-size:17px;font-weight:700;margin:0}
+.caption{color:#b7c8de;letter-spacing:.08em;font-size:17px;font-weight:700;margin:0}
 .sync-meta{color:#8fa6c2;font-size:13px}
+
+/* 認售策略風控紀律橫幅 */
+.rule-banner{display:none;margin-bottom:16px;padding:12px 15px;border-radius:11px;background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.35);color:#a7f3d0;font-size:13.5px;font-weight:650;line-height:1.6}
 
 .empty-state{padding:36px 16px;border-radius:14px;background:#142033;border:1px solid #26354a;color:#cbd5e1;text-align:center;font-size:16px;font-weight:600;line-height:1.7}
 
@@ -43,11 +54,12 @@ header p{color:#a6b7cc;margin:0 0 20px}
 .metric-row{display:flex;justify-content:space-between;align-items:center}
 .metric-k{color:#8fa6c2}
 .metric-v{font-weight:700;font-variant-numeric:tabular-nums;color:#e6effa}
-.score-v{color:#ff8585;font-weight:800}
+.score-call{color:#ff8585;font-weight:800}
+.score-put{color:#34d399;font-weight:800}
 
-/* 桌機寬螢幕表格 (>= 700px) */
+/* 桌機寬螢幕表格 (>= 740px) */
 .desktop-table-wrap{display:none}
-@media(min-width:700px){
+@media(min-width:740px){
   .warrant-list{display:none}
   .desktop-table-wrap{display:block;overflow-x:auto}
   table{width:100%;border-collapse:collapse;font-size:14.5px;font-variant-numeric:tabular-nums}
@@ -77,14 +89,20 @@ header p{color:#a6b7cc;margin:0 0 20px}
 <main>
   <header>
     <h1>GIBBS MARKET WATCH</h1>
-    <p>認購權證三重濾網選股雷達（近 3 個交易日）</p>
+    <p id="header-subtitle">認購權證三重濾網選股雷達（近 3 個交易日）</p>
   </header>
 
   <nav class="nav-tabs" aria-label="頁面切換">
     <a class="nav-tab" href="index.html">市場總覽</a>
     <a class="nav-tab" href="strategy.html">策略選股</a>
-    <a class="nav-tab active" href="warrant.html" aria-current="page">認購權證</a>
+    <a class="nav-tab active" href="warrant.html" aria-current="page">權證雷達</a>
   </nav>
+
+  <!-- 認購 / 認售 雙向切換器 -->
+  <div class="mode-switch" role="tablist" aria-label="權證多空方向切換">
+    <button type="button" class="mode-btn active-call" id="btn-call" role="tab" aria-selected="true">📈 認購權證（多方）</button>
+    <button type="button" class="mode-btn" id="btn-put" role="tab" aria-selected="false">📉 認售權證（空方）</button>
+  </div>
 
   <!-- 上方 3 欄核心指標 -->
   <section class="kpi-grid" aria-label="權證篩選摘要">
@@ -93,11 +111,11 @@ header p{color:#a6b7cc;margin:0 0 20px}
       <div class="kpi-val" id="kpi-date">—</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">入選強勢標的數</div>
-      <div class="kpi-val highlight" id="kpi-stocks">0 檔</div>
+      <div class="kpi-label" id="kpi-stocks-label">入選強勢標的數</div>
+      <div class="kpi-val call-hl" id="kpi-stocks">0 檔</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">精選認購權證數</div>
+      <div class="kpi-label" id="kpi-warrants-label">精選認購權證數</div>
       <div class="kpi-val" id="kpi-warrants">0 檔</div>
     </div>
   </section>
@@ -109,11 +127,15 @@ header p{color:#a6b7cc;margin:0 0 20px}
       <span class="sync-meta" id="sync-status">資料讀取中…</span>
     </div>
 
+    <div class="rule-banner" id="put-rule-banner">
+      🛡️ <strong>認售實戰紀律（Short_FilterC）：</strong>僅於大盤跌破 60MA 啟動 · 固定等額單位制 · 最多抱 <strong>12 交易日</strong>強制出場 · 權利金 <strong>-30%</strong> 停損 · 帳面達 <strong>+25%~+30%</strong> 分批鎖利
+    </div>
+
     <div id="warrant-container">
       <div class="empty-state">正在讀取最新權證推薦資料…</div>
     </div>
 
-    <div class="note">
+    <div class="note" id="strategy-note">
       篩選邏輯：週線多頭 × 日線布林壓縮突破 × 成交金額前 5 強領頭羊 · 滾動保留最近 3 個實際交易日紀錄
     </div>
 
@@ -125,7 +147,32 @@ header p{color:#a6b7cc;margin:0 0 20px}
 
 <script>
 (() => {
-  const WARRANT_CSV_URL = "./data/latest_warrant_recommendations.csv";
+  const CONFIG = {
+    call: {
+      url: "./data/latest_warrant_recommendations.csv",
+      subtitle: "認購權證三重濾網選股雷達（近 3 個交易日）",
+      stocksLabel: "入選強勢標的數",
+      warrantsLabel: "精選認購權證數",
+      cardTitle: "精選認購權證推薦明細（Top 3 / 檔）",
+      note: "篩選邏輯：週線多頭 × 日線布林壓縮突破 × 成交金額前 5 強領頭羊 · 滾動保留最近 3 個實際交易日紀錄",
+      emptyMsg: "今日沒有合適的標的（近 3 個實際交易日皆無符合三重濾網條件之認購權證標的）。",
+      hlClass: "call-hl",
+      scoreClass: "score-call"
+    },
+    put: {
+      url: "https://raw.githubusercontent.com/chunggibbs/tw_stock_data/main/strategies/warrant/latest_put_warrant_recommendations.csv",
+      subtitle: "認售權證 Short_FilterC 空方選股雷達（大盤跌破 60MA 啟動）",
+      stocksLabel: "入選弱勢標的數",
+      warrantsLabel: "精選認售權證數",
+      cardTitle: "精選認售權證推薦明細（Top 3 / 檔 · 次日開盤執行）",
+      note: "篩選邏輯：TAIEX < 60MA 空方濾網 × 月線下彎跌破 × MACD翻負 × 布林開口擴大 × 5日均成交額前 10 強有權證標的",
+      emptyMsg: "目前無認售權證進場訊號（可能原因：大盤位於季線 60MA 之上空方開關未啟動，或當日無符合 Short_FilterC 之權證標的）。",
+      hlClass: "put-hl",
+      scoreClass: "score-put"
+    }
+  };
+
+  let currentMode = "call";
 
   function parseCSV(text) {
     const clean = text.replace(/^\uFEFF/, "").trim();
@@ -156,24 +203,55 @@ header p{color:#a6b7cc;margin:0 0 20px}
     return `${yy}${mm}${dd}`;
   }
 
-  async function loadWarrantDashboard() {
+  function updateUIHeaders(mode) {
+    const cfg = CONFIG[mode];
+    const btnCall = document.getElementById("btn-call");
+    const btnPut = document.getElementById("btn-put");
+    const stocksEl = document.getElementById("kpi-stocks");
+    const ruleBanner = document.getElementById("put-rule-banner");
+
+    btnCall.className = mode === "call" ? "mode-btn active-call" : "mode-btn";
+    btnPut.className = mode === "put" ? "mode-btn active-put" : "mode-btn";
+    btnCall.setAttribute("aria-selected", mode === "call");
+    btnPut.setAttribute("aria-selected", mode === "put");
+
+    document.getElementById("header-subtitle").textContent = cfg.subtitle;
+    document.getElementById("kpi-stocks-label").textContent = cfg.stocksLabel;
+    document.getElementById("kpi-warrants-label").textContent = cfg.warrantsLabel;
+    document.getElementById("warrant-title").textContent = cfg.cardTitle;
+    document.getElementById("strategy-note").textContent = cfg.note;
+
+    stocksEl.className = `kpi-val ${cfg.hlClass}`;
+    ruleBanner.style.display = mode === "put" ? "block" : "none";
+  }
+
+  async function loadWarrantDashboard(mode) {
+    currentMode = mode;
+    updateUIHeaders(mode);
+
+    const cfg = CONFIG[mode];
     const statusEl = document.getElementById("sync-status");
     const containerEl = document.getElementById("warrant-container");
     const dateEl = document.getElementById("kpi-date");
     const stocksEl = document.getElementById("kpi-stocks");
     const warrantsEl = document.getElementById("kpi-warrants");
 
+    statusEl.textContent = "資料讀取中…";
+    containerEl.innerHTML = `<div class="empty-state">正在讀取最新${mode === "call" ? "認購" : "認售"}權證推薦資料…</div>`;
+
     try {
-      const resp = await fetch(WARRANT_CSV_URL + "?v=" + Date.now(), { cache: "no-store" });
+      const resp = await fetch(cfg.url + "?v=" + Date.now(), { cache: "no-store" });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const rows = parseCSV(await resp.text());
+
+      if (currentMode !== mode) return;
 
       if (rows.length === 0) {
         dateEl.textContent = todayYYMMDD();
         stocksEl.textContent = "0 檔";
         warrantsEl.textContent = "0 檔";
-        statusEl.textContent = "已同步（近 3 個交易日無新訊號）";
-        containerEl.innerHTML = `<div class="empty-state">今日沒有合適的標的（近 3 個實際交易日皆無符合三重濾網條件之權證標的）。</div>`;
+        statusEl.textContent = "已同步（目前無進場訊號）";
+        containerEl.innerHTML = `<div class="empty-state">${cfg.emptyMsg}</div>`;
         return;
       }
 
@@ -202,7 +280,7 @@ header p{color:#a6b7cc;margin:0 0 20px}
             </div>
             <div class="warrant-sub">${r.warrant_id} ${r.warrant_name}（${r.issuer}）</div>
             <div class="warrant-metrics">
-              <div class="metric-row"><span class="metric-k">綜合評分</span><span class="metric-v score-v">${r.match_score}</span></div>
+              <div class="metric-row"><span class="metric-k">綜合評分</span><span class="metric-v ${cfg.scoreClass}">${r.match_score}</span></div>
               <div class="metric-row"><span class="metric-k">最新履約價</span><span class="metric-v">${Number(r.strike).toFixed(2)}</span></div>
               <div class="metric-row"><span class="metric-k">行使比例</span><span class="metric-v">${Number(r.ratio).toFixed(3)}</span></div>
               <div class="metric-row"><span class="metric-k">價內外程度</span><span class="metric-v">${mLabel}</span></div>
@@ -213,7 +291,7 @@ header p{color:#a6b7cc;margin:0 0 20px}
         `;
       }).join("");
 
-      // 桌機版表格視圖（已移除篩選等級，加入選入日期）
+      // 桌機版表格視圖
       const tableRowsHtml = rows.map(r => {
         const sigDate = formatYYMMDD(r.signal_date);
         const m = parseFloat(r.moneyness_pct || 0);
@@ -225,7 +303,7 @@ header p{color:#a6b7cc;margin:0 0 20px}
             <td>${Number(r.close).toFixed(2)}</td>
             <td><strong>${r.warrant_id}</strong> ${r.warrant_name}</td>
             <td>${r.issuer}</td>
-            <td class="score-v">${r.match_score}</td>
+            <td class="${cfg.scoreClass}">${r.match_score}</td>
             <td>${Number(r.strike).toFixed(2)}</td>
             <td>${Number(r.ratio).toFixed(3)}</td>
             <td>${mLabel}</td>
@@ -257,12 +335,16 @@ header p{color:#a6b7cc;margin:0 0 20px}
         </div>
       `;
     } catch (err) {
+      if (currentMode !== mode) return;
       statusEl.textContent = "資料讀取失敗";
       containerEl.innerHTML = `<div class="empty-state">暫時無法載入權證資料（${err.message}）。</div>`;
     }
   }
 
-  loadWarrantDashboard();
+  document.getElementById("btn-call").addEventListener("click", () => loadWarrantDashboard("call"));
+  document.getElementById("btn-put").addEventListener("click", () => loadWarrantDashboard("put"));
+
+  loadWarrantDashboard("call");
 })();
 </script>
 </body>
