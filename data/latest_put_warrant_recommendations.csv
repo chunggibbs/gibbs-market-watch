@@ -1,1 +1,2 @@
 ﻿signal_date,ticker,target_name,close,turnover_5d_billion,warrant_id,warrant_name,issuer,match_score,strike,ratio,moneyness_pct,days_to_expiry,expiry_date_str,risk_rule
+2026-12-07,1802,台玻,59.6,145.45,05038T,台玻凱基64售05,凱基,50.0,50.0,0.2,-19.2,135,2027-04-22,最多抱12交易日 | 停損-30% | 達+25%分批鎖利
