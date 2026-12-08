@@ -1,3 +1,1 @@
-﻿signal_date,stock_id,close,volume_lots,turnover_5d_billion
-2026-12-07,1802,59.6,94901,145.45
-2026-12-07,6176,71.0,1278,0.93
+﻿strategy,signal_date,stock_id,close,volume_lots,turnover_5d_billion,prev_250d_low
