@@ -1,15 +1,15 @@
 {
   "strategy": "Filter_C_Stop8",
-  "updated_at": "2026-12-09 07:37:51 CST",
+  "updated_at": "2026-12-09 18:36:34 CST",
   "scanned_stocks": 1965,
   "total_signals": 0,
   "market": {
-    "market_date": "2026-12-08",
-    "taiex_close": 38976.81,
-    "daily_change": 90.53,
-    "ma60": 44447.87,
-    "diff_ma60_pts": -5471.06,
-    "diff_ma60_pct": -12.31,
+    "market_date": "2026-12-09",
+    "taiex_close": 38633.29,
+    "daily_change": -343.52,
+    "ma60": 44305.37,
+    "diff_ma60_pts": -5672.08,
+    "diff_ma60_pct": -12.8,
     "is_green": false,
     "regime_light": "🔴 紅燈（停止新買進）",
     "stock_ref_date": "2026-12-08"
