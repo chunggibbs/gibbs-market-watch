@@ -2,13 +2,13 @@
   "source": "FinMind",
   "dataset": "TaiwanStockTotalInstitutionalInvestors",
   "unit": "TWD 100 million (億元)",
-  "updated_at_taipei": "2026-12-10T08:15:37+08:00",
+  "updated_at_taipei": "2026-12-10T17:35:24+08:00",
   "foreign_sell_alert": {
     "type": "foreign_sell_over_threshold",
-    "date": "2026-12-09",
+    "date": "2026-12-10",
     "triggered": false,
     "threshold_100m": -1000.0,
-    "actual_100m": -357.306,
+    "actual_100m": -82.9782,
     "severity": "none",
     "icon": "",
     "message": ""
@@ -2613,6 +2613,34 @@
         "triggered": false,
         "threshold_100m": -1000.0,
         "actual_100m": -357.306,
+        "severity": "none",
+        "icon": "",
+        "message": ""
+      }
+    },
+    {
+      "date": "2026-12-10",
+      "foreign_investor": {
+        "buy_100m": 2326.4326,
+        "sell_100m": 2409.4108,
+        "net_buy_100m": -82.9782
+      },
+      "investment_trust": {
+        "buy_100m": 179.6943,
+        "sell_100m": 167.0538,
+        "net_buy_100m": 12.6405
+      },
+      "dealer_self": {
+        "buy_100m": 53.6862,
+        "sell_100m": 62.4802,
+        "net_buy_100m": -8.794
+      },
+      "foreign_sell_alert": {
+        "type": "foreign_sell_over_threshold",
+        "date": "2026-12-10",
+        "triggered": false,
+        "threshold_100m": -1000.0,
+        "actual_100m": -82.9782,
         "severity": "none",
         "icon": "",
         "message": ""
