@@ -1,8 +1,8 @@
 {
   "strategy": "Filter_C_Stop8",
-  "updated_at": "2026-12-09 18:36:34 CST",
+  "updated_at": "2026-12-10 09:05:44 CST",
   "scanned_stocks": 1965,
-  "total_signals": 0,
+  "total_signals": 1,
   "market": {
     "market_date": "2026-12-09",
     "taiex_close": 38633.29,
@@ -12,7 +12,22 @@
     "diff_ma60_pct": -12.8,
     "is_green": false,
     "regime_light": "🔴 紅燈（停止新買進）",
-    "stock_ref_date": "2026-12-08"
+    "stock_ref_date": "2026-12-09"
   },
-  "top10": []
+  "top10": [
+    {
+      "rank": 1,
+      "stock_id": "2254",
+      "date": "2026-12-09",
+      "close": 122.5,
+      "change_pct": 2.08,
+      "volume_lots": 2466,
+      "money_m": 2.99,
+      "avg5_money_m": 3.39,
+      "ma20": 112.0,
+      "macd_hist": 0.2955,
+      "bb_width_pct": 12.36,
+      "ref_stop8_price": 112.7
+    }
+  ]
 }
