@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 import io
 import json
 from pathlib import Path
+import time
 from typing import Any
 
 import numpy as np
@@ -68,27 +69,47 @@ FRED_SERIES: dict[str, dict[str, Any]] = {
 }
 
 
-def fetch_fred_series(series_id: str, start_date: str, timeout: int = 20) -> pd.Series:
-    """免 API Key 抓取 FRED 公開 CSV 序列。"""
+def fetch_fred_series(
+    series_id: str,
+    start_date: str,
+    timeout: int = 45,
+    max_retries: int = 4,
+) -> pd.Series:
+    """免 API Key 抓取 FRED 公開 CSV 序列（含重試與指數退避）。"""
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
     headers = {"User-Agent": "Mozilla/5.0"}
-    resp = requests.get(url, headers=headers, timeout=timeout)
-    resp.raise_for_status()
+    last_exc: Exception | None = None
 
-    df = pd.read_csv(io.StringIO(resp.text))
-    date_col = "observation_date" if "observation_date" in df.columns else df.columns[0]
-    val_col = series_id if series_id in df.columns else df.columns[1]
+    for attempt in range(1, max_retries + 1):
+        try:
+            resp = requests.get(url, headers=headers, timeout=timeout)
+            resp.raise_for_status()
 
-    df[date_col] = pd.to_datetime(df[date_col], errors="coerce")
-    df[val_col] = pd.to_numeric(df[val_col], errors="coerce")
-    df = df.dropna(subset=[date_col]).set_index(date_col).sort_index()
+            df = pd.read_csv(io.StringIO(resp.text))
+            date_col = "observation_date" if "observation_date" in df.columns else df.columns[0]
+            val_col = series_id if series_id in df.columns else df.columns[1]
 
-    s = df[val_col].loc[df.index >= pd.to_datetime(start_date)]
-    s.name = series_id
-    return s
+            df[date_col] = pd.to_datetime(df[date_col], errors="coerce")
+            df[val_col] = pd.to_numeric(df[val_col], errors="coerce")
+            df = df.dropna(subset=[date_col]).set_index(date_col).sort_index()
+
+            s = df[val_col].loc[df.index >= pd.to_datetime(start_date)]
+            s.name = series_id
+            return s
+        except Exception as exc:
+            last_exc = exc
+            if attempt < max_retries:
+                sleep_sec = 2**attempt
+                print(
+                    f"[WARN] {series_id} 第 {attempt}/{max_retries} 次抓取失敗（{exc}），"
+                    f"{sleep_sec}s 後重試..."
+                )
+                time.sleep(sleep_sec)
+
+    raise RuntimeError(f"抓取 FRED 指標 {series_id} 連續失敗 {max_retries} 次") from last_exc
 
 
-def fetch_yahoo_move(start_date: str, timeout: int = 20) -> pd.Series | None:
+def fetch_yahoo_move(start_date: str, timeout: int = 30) -> pd.Series | None:
     """可選抓取 Yahoo Finance ^MOVE 指數（若失敗不中斷主流程）。"""
     try:
         url = "https://query1.finance.yahoo.com/v8/finance/chart/%5EMOVE"
@@ -118,15 +139,11 @@ def add_calendar_flags(df: pd.DataFrame) -> pd.DataFrame:
     out = df.copy()
     idx = out.index
 
-    # 月底判斷：當日所屬月份與下一交易日所屬月份不同，視為月底最後交易日
     next_month = idx.to_series().shift(-1).dt.to_period("M")
     curr_month = idx.to_series().dt.to_period("M")
     is_month_last = curr_month != next_month
-
-    # 季底判斷：3, 6, 9, 12 月的最後交易日
     is_quarter_last = is_month_last & idx.month.isin([3, 6, 9, 12])
 
-    # 前後視窗擴展（以列數近似交易日窗口）
     month_end_flag = pd.Series(False, index=idx)
     quarter_end_flag = pd.Series(False, index=idx)
     for shift in range(-2, 3):
@@ -189,19 +206,16 @@ def classify_overall_regime(row: pd.Series) -> tuple[str, str]:
     res_4w = row.get("WRESBAL_4W_chg", np.nan)
     res_13w = row.get("WRESBAL_13W_chg", np.nan)
     spread = row.get("SOFR_IORB_spread_bp", np.nan)
-    streak_5bp = row.get("SOFR_spread_gt5bp_streak", 0)
     streak_10bp = row.get("SOFR_spread_gt10bp_streak", 0)
     hy_oas = row.get("BAMLH0A0HYM2", np.nan)
     hy_20d_chg = row.get("BAMLH0A0HYM2_20D_chg", np.nan)
 
-    # 警戒：準備金快速下降 + (利差連續 >10bp 至少2天 或 HY OAS > 500bp)
     if (
         (pd.notna(res_13w) and res_13w < -150)
         and ((pd.notna(streak_10bp) and streak_10bp >= 2) or (pd.notna(hy_oas) and hy_oas > 500))
     ):
         return "🔴", "流動性危機警戒"
 
-    # 緊俏：準備金下降 + (SOFR 利差 > 5bp 或 HY OAS > 400bp 或 20日擴大 >= 50bp)
     if (
         (pd.notna(res_4w) and res_4w < 0)
         and (
@@ -212,11 +226,9 @@ def classify_overall_regime(row: pd.Series) -> tuple[str, str]:
     ):
         return "🟠", "資金緊俏"
 
-    # 轉弱：準備金 4W 變化 < 0，但短期融資與信用利差尚未明顯惡化
     if pd.notna(res_4w) and res_4w < 0:
         return "🟡", "流動性轉弱"
 
-    # 寬鬆：準備金 4W 變化 >= 0 且利差與 HY 處於平穩區間
     if (
         (pd.isna(res_4w) or res_4w >= 0)
         and (pd.isna(spread) or spread <= 5)
@@ -227,12 +239,14 @@ def classify_overall_regime(row: pd.Series) -> tuple[str, str]:
     return "🟡", "流動性轉弱"
 
 
-def build_liquidity_dataset(start_date: str = "2023-01-01") -> tuple[pd.DataFrame, pd.DataFrame]:
+def build_liquidity_dataset(start_date: str = "2024-01-01") -> tuple[pd.DataFrame, pd.DataFrame]:
     """
     建立每日資料表 (daily_df) 與每週三對齊的週頻核心表 (weekly_wed_df)。
     """
     raw_series: dict[str, pd.Series] = {}
-    for code, meta in FRED_SERIES.items():
+    for idx_i, (code, meta) in enumerate(FRED_SERIES.items()):
+        if idx_i > 0:
+            time.sleep(0.5)
         s = fetch_fred_series(code, start_date=start_date)
         raw_series[code] = s * meta["scale"]
 
@@ -240,22 +254,22 @@ def build_liquidity_dataset(start_date: str = "2023-01-01") -> tuple[pd.DataFram
     if move_s is not None:
         raw_series["MOVE"] = move_s
 
-    # 1. 建構連續日曆日框架，避免週頻資料直接 forward-fill 造成非週三假跳動
-    all_dates = pd.date_range(start=pd.to_datetime(start_date), end=pd.Timestamp.today().normalize(), freq="D")
+    all_dates = pd.date_range(
+        start=pd.to_datetime(start_date),
+        end=pd.Timestamp.today().normalize(),
+        freq="D",
+    )
     daily = pd.DataFrame(index=all_dates)
     daily.index.name = "date"
 
     for code, s in raw_series.items():
         aligned = s.reindex(all_dates)
-        # 日頻市場指標（SOFR, IORB, BAMLH0A0HYM2, DFII10, RRPONTSYD, MOVE）沿交易日向後補齊
-        if code in FRED_SERIES and FRED_SERIES[code]["freq"] == "D" or code == "MOVE":
+        if (code in FRED_SERIES and FRED_SERIES[code]["freq"] == "D") or code == "MOVE":
             aligned = aligned.ffill()
         daily[code] = aligned
 
-    # 僅保留至少有一項日頻利率或利差有值的交易/觀察日，或保留完整日曆供對齊
     daily = add_calendar_flags(daily)
 
-    # 2. 每日指標計算
     daily["SOFR_IORB_spread_bp"] = daily["SOFR"] - daily["IORB"]
     daily["SOFR_spread_gt5bp_streak"] = consecutive_true_streak(daily["SOFR_IORB_spread_bp"] > 5.0)
     daily["SOFR_spread_gt10bp_streak"] = consecutive_true_streak(daily["SOFR_IORB_spread_bp"] > 10.0)
@@ -263,13 +277,11 @@ def build_liquidity_dataset(start_date: str = "2023-01-01") -> tuple[pd.DataFram
     daily["BAMLH0A0HYM2_60D_chg"] = daily["BAMLH0A0HYM2"].diff(60)
     daily["DFII10_20D_chg_pct"] = daily["DFII10"].diff(20)
 
-    # 3. 以「每週三」為基準建立週頻流動性表（防錯位核心）
     wed_dates = all_dates[all_dates.weekday == 2]
     weekly = pd.DataFrame(index=wed_dates)
     weekly.index.name = "week_wed"
 
     for code in ["WALCL", "WTREGEN", "RRPONTSYD", "WRESBAL"]:
-        # 取該週三或之前最近一次公布的數值（7 天內）
         weekly[code] = raw_series[code].reindex(wed_dates, method="ffill", limit=7)
 
     weekly["Net_Liquidity_B"] = weekly["WALCL"] - weekly["WTREGEN"] - weekly["RRPONTSYD"]
@@ -283,16 +295,13 @@ def build_liquidity_dataset(start_date: str = "2023-01-01") -> tuple[pd.DataFram
     weekly["Net_Liquidity_vs_26W_MA_B"] = weekly["Net_Liquidity_B"] - weekly["Net_Liquidity_26W_MA"]
     weekly["WRESBAL_26W_MA"] = weekly["WRESBAL"].rolling(26, min_periods=13).mean()
 
-    # 4. 將最新週頻水位與變化率映射回每日表（不跨週亂跳，僅反映當下最新每週三基準）
     weekly_cols = [c for c in weekly.columns if c not in ["WALCL", "WTREGEN", "RRPONTSYD", "WRESBAL"]]
     mapped_weekly = weekly[weekly_cols].reindex(all_dates, method="ffill")
     for col in weekly_cols:
         daily[col] = mapped_weekly[col]
 
-    # 也把最新每週三的 WRESBAL 存量附在 daily 方便檢視
     daily["WRESBAL_latest_wed"] = weekly["WRESBAL"].reindex(all_dates, method="ffill")
 
-    # 5. 逐日判定總體燈號
     regimes = daily.apply(classify_overall_regime, axis=1)
     daily["regime_light"] = [r[0] for r in regimes]
     daily["regime_label"] = [r[1] for r in regimes]
@@ -304,7 +313,6 @@ def export_outputs(daily: pd.DataFrame, weekly: pd.DataFrame, out_dir: Path) -> 
     """輸出 Parquet / CSV 與最新快照 JSON。"""
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # 過濾掉完全沒有任何核心市場數值的空白列
     valid_daily = daily.dropna(subset=["SOFR", "IORB", "BAMLH0A0HYM2"], how="all").copy()
     valid_daily.to_csv(out_dir / "liquidity_daily.csv", index=True)
     weekly.to_csv(out_dir / "liquidity_weekly_wed.csv", index=True)
@@ -318,7 +326,11 @@ def export_outputs(daily: pd.DataFrame, weekly: pd.DataFrame, out_dir: Path) -> 
     latest_row = valid_daily.iloc[-1]
     latest_wed_row = weekly.dropna(subset=["Net_Liquidity_B"]).iloc[-1]
 
-    spread_val = float(latest_row["SOFR_IORB_spread_bp"]) if pd.notna(latest_row["SOFR_IORB_spread_bp"]) else None
+    spread_val = (
+        float(latest_row["SOFR_IORB_spread_bp"])
+        if pd.notna(latest_row["SOFR_IORB_spread_bp"])
+        else None
+    )
     hy_val = float(latest_row["BAMLH0A0HYM2"]) if pd.notna(latest_row["BAMLH0A0HYM2"]) else None
     spread_light, spread_note = classify_spread_signal(spread_val)
     hy_light, hy_note = classify_hy_oas_signal(hy_val)
@@ -382,7 +394,7 @@ def export_outputs(daily: pd.DataFrame, weekly: pd.DataFrame, out_dir: Path) -> 
 
 def main() -> None:
     out_dir = Path("data/liquidity")
-    daily, weekly = build_liquidity_dataset(start_date="2023-01-01")
+    daily, weekly = build_liquidity_dataset(start_date="2024-01-01")
     snap = export_outputs(daily, weekly, out_dir=out_dir)
 
     print(f"最新觀測日: {snap['latest_observation_date']}（週三基準: {snap['latest_wed_benchmark']}）")
