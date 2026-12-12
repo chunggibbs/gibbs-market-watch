@@ -1,6 +1,6 @@
 {
   "strategy": "Filter_C_Stop8",
-  "updated_at": "2026-12-11 18:36:19 CST",
+  "updated_at": "2026-12-12 11:41:19 CST",
   "scanned_stocks": 1965,
   "total_signals": 3,
   "market": {
@@ -12,50 +12,50 @@
     "diff_ma60_pct": -16.36,
     "is_green": false,
     "regime_light": "🔴 紅燈（停止新買進）",
-    "stock_ref_date": "2026-12-10"
+    "stock_ref_date": "2026-12-11"
   },
   "top10": [
     {
       "rank": 1,
-      "stock_id": "1216",
-      "date": "2026-12-10",
-      "close": 78.7,
-      "change_pct": 0.9,
-      "volume_lots": 6169,
-      "money_m": 4.85,
-      "avg5_money_m": 5.38,
-      "ma20": 77.51,
-      "macd_hist": 0.0375,
-      "bb_width_pct": 6.56,
-      "ref_stop8_price": 72.4
+      "stock_id": "2207",
+      "date": "2026-12-11",
+      "close": 540.0,
+      "change_pct": 1.89,
+      "volume_lots": 623,
+      "money_m": 3.38,
+      "avg5_money_m": 1.89,
+      "ma20": 526.4,
+      "macd_hist": 0.3874,
+      "bb_width_pct": 10.5,
+      "ref_stop8_price": 496.8
     },
     {
       "rank": 2,
-      "stock_id": "4105",
-      "date": "2026-12-10",
-      "close": 84.8,
-      "change_pct": 5.21,
-      "volume_lots": 3252,
-      "money_m": 2.72,
-      "avg5_money_m": 0.99,
-      "ma20": 81.03,
-      "macd_hist": 0.156,
-      "bb_width_pct": 8.46,
-      "ref_stop8_price": 78.02
+      "stock_id": "6743",
+      "date": "2026-12-11",
+      "close": 35.3,
+      "change_pct": 9.46,
+      "volume_lots": 3893,
+      "money_m": 1.36,
+      "avg5_money_m": 0.37,
+      "ma20": 32.24,
+      "macd_hist": 0.0627,
+      "bb_width_pct": 24.4,
+      "ref_stop8_price": 32.48
     },
     {
       "rank": 3,
-      "stock_id": "4561",
-      "date": "2026-12-10",
-      "close": 43.15,
-      "change_pct": 9.94,
-      "volume_lots": 680,
-      "money_m": 0.29,
-      "avg5_money_m": 0.17,
-      "ma20": 40.68,
-      "macd_hist": 0.0825,
-      "bb_width_pct": 27.63,
-      "ref_stop8_price": 39.7
+      "stock_id": "4155",
+      "date": "2026-12-11",
+      "close": 17.4,
+      "change_pct": 3.88,
+      "volume_lots": 1474,
+      "money_m": 0.25,
+      "avg5_money_m": 0.09,
+      "ma20": 16.35,
+      "macd_hist": 0.0509,
+      "bb_width_pct": 20.44,
+      "ref_stop8_price": 16.01
     }
   ]
 }
