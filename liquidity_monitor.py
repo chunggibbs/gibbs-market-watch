@@ -69,42 +69,86 @@ FRED_SERIES: dict[str, dict[str, Any]] = {
 }
 
 
+def _parse_fred_csv(csv_text: str, series_id: str, start_date: str) -> pd.Series:
+    df = pd.read_csv(io.StringIO(csv_text))
+    date_col = "observation_date" if "observation_date" in df.columns else df.columns[0]
+    val_col = series_id if series_id in df.columns else df.columns[1]
+
+    df[date_col] = pd.to_datetime(df[date_col], errors="coerce")
+    df[val_col] = pd.to_numeric(df[val_col], errors="coerce")
+    df = df.dropna(subset=[date_col]).set_index(date_col).sort_index()
+
+    s = df[val_col].loc[df.index >= pd.to_datetime(start_date)]
+    s.name = series_id
+    return s
+
+
+def _load_cached_series(series_id: str, start_date: str, cache_dir: Path) -> pd.Series | None:
+    """從既有輸出檔案讀取歷史快取作為備援（未縮放前的原始單位）。"""
+    for filename in ("liquidity_daily.csv", "liquidity_weekly_wed.csv"):
+        path = cache_dir / filename
+        if path.exists():
+            try:
+                df = pd.read_csv(path, index_col=0, parse_dates=True)
+                if series_id in df.columns:
+                    s = pd.to_numeric(df[series_id], errors="coerce").dropna()
+                    s = s.loc[s.index >= pd.to_datetime(start_date)]
+                    if not s.empty:
+                        s.name = series_id
+                        return s
+            except Exception:
+                continue
+    return None
+
+
 def fetch_fred_series(
     series_id: str,
     start_date: str,
-    timeout: int = 45,
-    max_retries: int = 4,
+    cache_dir: Path | None = None,
+    timeout: int = 60,
+    max_retries: int = 5,
 ) -> pd.Series:
-    """免 API Key 抓取 FRED 公開 CSV 序列（含重試與指數退避）。"""
-    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
+    """
+    免 API Key 抓取 FRED 序列：
+    1. 交替嘗試 csvdownload.csv 與 fredgraph.csv
+    2. WALCL 自動放寬逾時與重試次數
+    3. 全部失敗時若有本地快取則回退使用快取
+    """
+    if series_id == "WALCL":
+        timeout = max(timeout, 90)
+        max_retries = max(max_retries, 6)
+
+    urls = [
+        f"https://fred.stlouisfed.org/graph/csvdownload.csv?id={series_id}",
+        f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}",
+    ]
     headers = {"User-Agent": "Mozilla/5.0"}
     last_exc: Exception | None = None
 
     for attempt in range(1, max_retries + 1):
+        url = urls[(attempt - 1) % len(urls)]
         try:
             resp = requests.get(url, headers=headers, timeout=timeout)
             resp.raise_for_status()
-
-            df = pd.read_csv(io.StringIO(resp.text))
-            date_col = "observation_date" if "observation_date" in df.columns else df.columns[0]
-            val_col = series_id if series_id in df.columns else df.columns[1]
-
-            df[date_col] = pd.to_datetime(df[date_col], errors="coerce")
-            df[val_col] = pd.to_numeric(df[val_col], errors="coerce")
-            df = df.dropna(subset=[date_col]).set_index(date_col).sort_index()
-
-            s = df[val_col].loc[df.index >= pd.to_datetime(start_date)]
-            s.name = series_id
-            return s
+            s = _parse_fred_csv(resp.text, series_id=series_id, start_date=start_date)
+            if not s.empty:
+                return s
+            raise ValueError(f"{series_id} 回傳資料為空")
         except Exception as exc:
             last_exc = exc
             if attempt < max_retries:
-                sleep_sec = 2**attempt
+                sleep_sec = min(2**attempt, 16)
                 print(
-                    f"[WARN] {series_id} 第 {attempt}/{max_retries} 次抓取失敗（{exc}），"
+                    f"[WARN] {series_id} 第 {attempt}/{max_retries} 次抓取失敗（{url}）：{exc}，"
                     f"{sleep_sec}s 後重試..."
                 )
                 time.sleep(sleep_sec)
+
+    if cache_dir is not None:
+        cached = _load_cached_series(series_id=series_id, start_date=start_date, cache_dir=cache_dir)
+        if cached is not None:
+            print(f"[WARN] {series_id} 線上抓取逾時，已改用本地快取備援（最新日期：{cached.index.max().strftime('%Y-%m-%d')}）")
+            return cached
 
     raise RuntimeError(f"抓取 FRED 指標 {series_id} 連續失敗 {max_retries} 次") from last_exc
 
@@ -239,15 +283,18 @@ def classify_overall_regime(row: pd.Series) -> tuple[str, str]:
     return "🟡", "流動性轉弱"
 
 
-def build_liquidity_dataset(start_date: str = "2024-01-01") -> tuple[pd.DataFrame, pd.DataFrame]:
+def build_liquidity_dataset(
+    start_date: str = "2024-01-01",
+    cache_dir: Path | None = None,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
     """
     建立每日資料表 (daily_df) 與每週三對齊的週頻核心表 (weekly_wed_df)。
     """
     raw_series: dict[str, pd.Series] = {}
     for idx_i, (code, meta) in enumerate(FRED_SERIES.items()):
         if idx_i > 0:
-            time.sleep(0.5)
-        s = fetch_fred_series(code, start_date=start_date)
+            time.sleep(0.8)
+        s = fetch_fred_series(code, start_date=start_date, cache_dir=cache_dir)
         raw_series[code] = s * meta["scale"]
 
     move_s = fetch_yahoo_move(start_date=start_date)
@@ -394,7 +441,7 @@ def export_outputs(daily: pd.DataFrame, weekly: pd.DataFrame, out_dir: Path) -> 
 
 def main() -> None:
     out_dir = Path("data/liquidity")
-    daily, weekly = build_liquidity_dataset(start_date="2024-01-01")
+    daily, weekly = build_liquidity_dataset(start_date="2024-01-01", cache_dir=out_dir)
     snap = export_outputs(daily, weekly, out_dir=out_dir)
 
     print(f"最新觀測日: {snap['latest_observation_date']}（週三基準: {snap['latest_wed_benchmark']}）")
