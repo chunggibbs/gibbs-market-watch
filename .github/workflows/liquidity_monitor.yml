@@ -2,7 +2,7 @@ name: Liquidity Monitor Pipeline
 
 on:
   schedule:
-    # UTC 02:30 約為台北時間 10:30（美股前一交易日收盤與聯準會/FRED 日更後）
+    # UTC 02:30 約為台北時間 10:30（美股前一交易日收盤與資料更新後）
     - cron: "30 2 * * *"
   workflow_dispatch:
     inputs:
@@ -29,20 +29,21 @@ jobs:
         with:
           python-version: "3.11"
           cache: "pip"
+          cache-dependency-path: "requirements.txt"
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install numpy pandas requests pyarrow
+          pip install -r requirements.txt
 
       - name: Run liquidity_monitor.py
         env:
           START_DATE: ${{ github.event.inputs.start_date || '2023-01-01' }}
         run: |
           python -c '
-          import liquidity_monitor as lm
-          from pathlib import Path
           import os
+          from pathlib import Path
+          import liquidity_monitor as lm
 
           start_date = os.environ.get("START_DATE", "2023-01-01")
           daily, weekly = lm.build_liquidity_dataset(start_date=start_date)
