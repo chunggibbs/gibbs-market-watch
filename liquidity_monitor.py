@@ -105,25 +105,20 @@ def fetch_fred_series(
     series_id: str,
     start_date: str,
     cache_dir: Path | None = None,
-    timeout: int = 60,
-    max_retries: int = 5,
+    timeout: int = 45,
+    max_retries: int = 3,
 ) -> pd.Series:
     """
-    免 API Key 抓取 FRED 序列：
+    免 API Key 抓取 FRED 序列（做法 1：單一指標失敗不中斷整支腳本）：
     1. 交替嘗試 csvdownload.csv 與 fredgraph.csv
-    2. WALCL 自動放寬逾時與重試次數
-    3. 全部失敗時若有本地快取則回退使用快取
+    2. 全部重試失敗後若有本地快取則回退使用快取
+    3. 仍無資料則印出警告並回傳空 Series，讓其餘指標繼續執行
     """
-    if series_id == "WALCL":
-        timeout = max(timeout, 90)
-        max_retries = max(max_retries, 6)
-
     urls = [
         f"https://fred.stlouisfed.org/graph/csvdownload.csv?id={series_id}",
         f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}",
     ]
     headers = {"User-Agent": "Mozilla/5.0"}
-    last_exc: Exception | None = None
 
     for attempt in range(1, max_retries + 1):
         url = urls[(attempt - 1) % len(urls)]
@@ -135,22 +130,27 @@ def fetch_fred_series(
                 return s
             raise ValueError(f"{series_id} 回傳資料為空")
         except Exception as exc:
-            last_exc = exc
             if attempt < max_retries:
-                sleep_sec = min(2**attempt, 16)
+                sleep_sec = min(2**attempt, 8)
                 print(
                     f"[WARN] {series_id} 第 {attempt}/{max_retries} 次抓取失敗（{url}）：{exc}，"
                     f"{sleep_sec}s 後重試..."
                 )
                 time.sleep(sleep_sec)
+            else:
+                print(f"[WARN] {series_id} 連續 {max_retries} 次抓取失敗（{exc}）")
 
     if cache_dir is not None:
         cached = _load_cached_series(series_id=series_id, start_date=start_date, cache_dir=cache_dir)
         if cached is not None:
-            print(f"[WARN] {series_id} 線上抓取逾時，已改用本地快取備援（最新日期：{cached.index.max().strftime('%Y-%m-%d')}）")
+            print(
+                f"[WARN] {series_id} 改用本地快取備援"
+                f"（最新日期：{cached.index.max().strftime('%Y-%m-%d')}）"
+            )
             return cached
 
-    raise RuntimeError(f"抓取 FRED 指標 {series_id} 連續失敗 {max_retries} 次") from last_exc
+    print(f"[WARN] {series_id} 暫無可用資料，略過並以 NaN 繼續執行其餘指標。")
+    return pd.Series(dtype=float, name=series_id)
 
 
 def fetch_yahoo_move(start_date: str, timeout: int = 30) -> pd.Series | None:
@@ -293,12 +293,12 @@ def build_liquidity_dataset(
     raw_series: dict[str, pd.Series] = {}
     for idx_i, (code, meta) in enumerate(FRED_SERIES.items()):
         if idx_i > 0:
-            time.sleep(0.8)
+            time.sleep(0.5)
         s = fetch_fred_series(code, start_date=start_date, cache_dir=cache_dir)
-        raw_series[code] = s * meta["scale"]
+        raw_series[code] = s * meta["scale"] if not s.empty else s
 
     move_s = fetch_yahoo_move(start_date=start_date)
-    if move_s is not None:
+    if move_s is not None and not move_s.empty:
         raw_series["MOVE"] = move_s
 
     all_dates = pd.date_range(
@@ -309,7 +309,11 @@ def build_liquidity_dataset(
     daily = pd.DataFrame(index=all_dates)
     daily.index.name = "date"
 
-    for code, s in raw_series.items():
+    for code in list(FRED_SERIES.keys()) + ["MOVE"]:
+        s = raw_series.get(code)
+        if s is None or s.empty:
+            daily[code] = np.nan
+            continue
         aligned = s.reindex(all_dates)
         if (code in FRED_SERIES and FRED_SERIES[code]["freq"] == "D") or code == "MOVE":
             aligned = aligned.ffill()
@@ -329,9 +333,16 @@ def build_liquidity_dataset(
     weekly.index.name = "week_wed"
 
     for code in ["WALCL", "WTREGEN", "RRPONTSYD", "WRESBAL"]:
-        weekly[code] = raw_series[code].reindex(wed_dates, method="ffill", limit=7)
+        s = raw_series.get(code)
+        if s is None or s.empty:
+            weekly[code] = np.nan
+        else:
+            weekly[code] = s.reindex(wed_dates, method="ffill", limit=7)
 
-    weekly["Net_Liquidity_B"] = weekly["WALCL"] - weekly["WTREGEN"] - weekly["RRPONTSYD"]
+    if weekly[["WALCL", "WTREGEN", "RRPONTSYD"]].notna().any().all():
+        weekly["Net_Liquidity_B"] = weekly["WALCL"] - weekly["WTREGEN"] - weekly["RRPONTSYD"]
+    else:
+        weekly["Net_Liquidity_B"] = np.nan
 
     for col in ["Net_Liquidity_B", "WRESBAL", "WALCL", "WTREGEN", "RRPONTSYD"]:
         weekly[f"{col}_1W_chg"] = weekly[col].diff(1)
@@ -360,7 +371,10 @@ def export_outputs(daily: pd.DataFrame, weekly: pd.DataFrame, out_dir: Path) -> 
     """輸出 Parquet / CSV 與最新快照 JSON。"""
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    valid_daily = daily.dropna(subset=["SOFR", "IORB", "BAMLH0A0HYM2"], how="all").copy()
+    valid_daily = daily.dropna(subset=["SOFR", "IORB", "BAMLH0A0HYM2", "DFII10"], how="all").copy()
+    if valid_daily.empty:
+        valid_daily = daily.copy()
+
     valid_daily.to_csv(out_dir / "liquidity_daily.csv", index=True)
     weekly.to_csv(out_dir / "liquidity_weekly_wed.csv", index=True)
 
@@ -371,7 +385,8 @@ def export_outputs(daily: pd.DataFrame, weekly: pd.DataFrame, out_dir: Path) -> 
         print(f"[INFO] Parquet 略過（需安裝 pyarrow 或 fastparquet）：{exc}")
 
     latest_row = valid_daily.iloc[-1]
-    latest_wed_row = weekly.dropna(subset=["Net_Liquidity_B"]).iloc[-1]
+    valid_wed = weekly.dropna(subset=["WRESBAL"], how="all")
+    latest_wed_row = valid_wed.iloc[-1] if not valid_wed.empty else weekly.iloc[-1]
 
     spread_val = (
         float(latest_row["SOFR_IORB_spread_bp"])
