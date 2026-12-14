@@ -195,6 +195,7 @@ header p{color:#a6b7cc;margin:0 0 20px}
   let currentMode = "call";
   let currentPutSub = "ALL";
   let cachedPutRows = [];
+  let cachedRefTradingDate = null;
 
   function parseCSV(text) {
     const clean = text.replace(/^\uFEFF/, "").trim();
@@ -217,12 +218,20 @@ header p{color:#a6b7cc;margin:0 0 20px}
     return raw || "—";
   }
 
-  function todayYYMMDD() {
-    const d = new Date();
-    const yy = String(d.getFullYear()).slice(2);
-    const mm = String(d.getMonth() + 1).padStart(2, "0");
-    const dd = String(d.getDate()).padStart(2, "0");
-    return `${yy}${mm}${dd}`;
+  async function getLatestTradingDateYYMMDD() {
+    if (cachedRefTradingDate) return cachedRefTradingDate;
+    try {
+      const res = await fetch("./macd_bollinger_data.json?v=" + Date.now(), { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        const ref = data?.market?.stock_ref_date || data?.market?.market_date;
+        if (ref) {
+          cachedRefTradingDate = formatYYMMDD(ref);
+          return cachedRefTradingDate;
+        }
+      }
+    } catch (_) {}
+    return "—";
   }
 
   function updateUIHeaders(mode) {
@@ -261,7 +270,7 @@ header p{color:#a6b7cc;margin:0 0 20px}
     return `<span class="strat-badge badge-filterc">布林轉弱</span>`;
   }
 
-  function renderRows(rows, mode) {
+  async function renderRows(rows, mode) {
     const cfg = CONFIG[mode];
     const statusEl = document.getElementById("sync-status");
     const containerEl = document.getElementById("warrant-container");
@@ -270,7 +279,7 @@ header p{color:#a6b7cc;margin:0 0 20px}
     const warrantsEl = document.getElementById("kpi-warrants");
 
     if (rows.length === 0) {
-      dateEl.textContent = todayYYMMDD();
+      dateEl.textContent = await getLatestTradingDateYYMMDD();
       stocksEl.textContent = "0 檔";
       warrantsEl.textContent = "0 檔";
       statusEl.textContent = "已同步（目前無進場訊號）";
@@ -302,7 +311,7 @@ header p{color:#a6b7cc;margin:0 0 20px}
       .map(r => formatYYMMDD(r.signal_date))
       .filter(d => d !== "—")
       .sort()
-      .pop() || todayYYMMDD();
+      .pop() || await getLatestTradingDateYYMMDD();
 
     dateEl.textContent = latestSignalDate;
     stocksEl.textContent = `${uniqueTickers.size} 檔`;
@@ -411,7 +420,7 @@ header p{color:#a6b7cc;margin:0 0 20px}
         cachedPutRows = rows;
         applyPutSubFilter(currentPutSub);
       } else {
-        renderRows(rows, "call");
+        await renderRows(rows, "call");
       }
     } catch (err) {
       if (currentMode !== mode) return;
