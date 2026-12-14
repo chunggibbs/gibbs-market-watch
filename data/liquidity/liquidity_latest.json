@@ -1,0 +1,45 @@
+{
+  "updated_at_utc": "2026-12-14T00:11:56Z",
+  "latest_observation_date": "2026-12-14",
+  "latest_wed_benchmark": "2026-12-09",
+  "overall_regime": {
+    "light": "🟢",
+    "label": "資金寬鬆",
+    "disclaimer": "Monitoring signal only, not a direct buy/sell signal."
+  },
+  "funding_cost": {
+    "SOFR_bp": null,
+    "IORB_bp": null,
+    "SOFR_minus_IORB_bp": null,
+    "light": "⚪",
+    "interpretation": "資料不足",
+    "streak_gt_5bp_days": 0,
+    "streak_gt_10bp_days": 0,
+    "is_month_end_window": true,
+    "is_quarter_end_window": true
+  },
+  "liquidity_quantity_wed": {
+    "Net_Liquidity_B": null,
+    "Net_Liquidity_1W_chg_B": null,
+    "Net_Liquidity_4W_chg_B": null,
+    "Net_Liquidity_13W_chg_B": null,
+    "Net_Liquidity_26W_MA_B": null,
+    "Net_Liquidity_vs_26W_MA_B": null,
+    "WRESBAL_B": null,
+    "WRESBAL_4W_chg_B": null,
+    "WRESBAL_13W_chg_B": null,
+    "WALCL_B": null,
+    "WTREGEN_B": null,
+    "RRPONTSYD_B": null
+  },
+  "market_stress": {
+    "High_Yield_OAS_bp": null,
+    "light": "⚪",
+    "interpretation": "資料不足",
+    "HY_OAS_20D_chg_bp": null,
+    "HY_OAS_60D_chg_bp": null,
+    "Real_10Y_pct": null,
+    "Real_10Y_20D_chg_pct": null,
+    "MOVE": 87.59
+  }
+}
