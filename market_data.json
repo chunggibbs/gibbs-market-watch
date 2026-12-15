@@ -1,19 +1,15 @@
 {
   "symbol": "TWD=X",
   "source": "Yahoo Finance",
-  "date": "2026-12-14",
-  "updated_at_taipei": "2026-12-14 18:30:33 +0800",
-  "close": 33.07,
-  "ma20": 32.9687,
-  "ma60": 32.518,
+  "date": "2026-12-15",
+  "updated_at_taipei": "2026-12-15 16:07:21 +0800",
+  "close": 33.099,
+  "ma20": 32.9742,
+  "ma60": 32.5402,
   "signal": "orange",
   "label": "橘燈｜台幣偏弱・注意持股",
   "definition": "20MA and 60MA are simple averages of 20 and 60 valid daily closes.",
   "data": [
-    {
-      "date": "2026-11-17",
-      "close": 32.9629
-    },
     {
       "date": "2026-11-18",
       "close": 32.9108
@@ -88,7 +84,11 @@
     },
     {
       "date": "2026-12-14",
-      "close": 33.07
+      "close": 33.0444
+    },
+    {
+      "date": "2026-12-15",
+      "close": 33.099
     }
   ]
 }
