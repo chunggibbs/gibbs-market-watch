@@ -1,8 +1,8 @@
 {
   "strategy": "Filter_C_Stop8",
-  "updated_at": "2026-12-15 15:56:22 CST",
+  "updated_at": "2026-12-15 18:36:12 CST",
   "scanned_stocks": 1965,
-  "total_signals": 1,
+  "total_signals": 2,
   "market": {
     "market_date": "2026-12-15",
     "taiex_close": 36102.06,
@@ -12,22 +12,36 @@
     "diff_ma60_pct": -17.41,
     "is_green": false,
     "regime_light": "🔴 紅燈（停止新買進）",
-    "stock_ref_date": "2026-12-14"
+    "stock_ref_date": "2026-12-15"
   },
   "top10": [
     {
       "rank": 1,
-      "stock_id": "2412",
-      "date": "2026-12-14",
-      "close": 169.0,
-      "change_pct": 0.3,
-      "volume_lots": 11761,
-      "money_m": 19.96,
-      "avg5_money_m": 19.61,
-      "ma20": 164.75,
-      "macd_hist": 0.13,
-      "bb_width_pct": 6.18,
-      "ref_stop8_price": 155.48
+      "stock_id": "3149",
+      "date": "2026-12-15",
+      "close": 64.6,
+      "change_pct": 9.86,
+      "volume_lots": 13938,
+      "money_m": 8.8,
+      "avg5_money_m": 3.33,
+      "ma20": 58.97,
+      "macd_hist": 0.2039,
+      "bb_width_pct": 33.35,
+      "ref_stop8_price": 59.43
+    },
+    {
+      "rank": 2,
+      "stock_id": "5212",
+      "date": "2026-12-15",
+      "close": 56.2,
+      "change_pct": 9.98,
+      "volume_lots": 986,
+      "money_m": 0.55,
+      "avg5_money_m": 0.2,
+      "ma20": 49.39,
+      "macd_hist": 0.276,
+      "bb_width_pct": 19.08,
+      "ref_stop8_price": 51.7
     }
   ]
 }
