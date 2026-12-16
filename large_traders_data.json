@@ -4,7 +4,7 @@
   "futures_id": "TX",
   "contract_type": "all",
   "description": "臺股期貨前十大交易人（全部交易人、所有到期月份合計）",
-  "updated_at_taipei": "2026-12-16T17:45:33+08:00",
+  "updated_at_taipei": "2026-12-17T04:09:03+08:00",
   "latest_date": "2026-12-16",
   "latest_buy_top10": 101369,
   "latest_sell_top10": 89035,
@@ -13,12 +13,6 @@
   "streak_is_at_least": false,
   "signal": "blue",
   "data": [
-    {
-      "date": "2026-04-20",
-      "buy_top10": 56493,
-      "sell_top10": 55584,
-      "net": 909
-    },
     {
       "date": "2026-04-21",
       "buy_top10": 59113,
