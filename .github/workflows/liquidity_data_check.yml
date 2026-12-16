@@ -1,0 +1,29 @@
+name: Liquidity Data Check
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check-liquidity-data:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: "requirements.txt"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run liquidity_data_check.py
+        run: python liquidity_data_check.py
