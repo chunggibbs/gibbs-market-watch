@@ -2,10 +2,10 @@
   "source": "FinMind",
   "dataset": "TaiwanFuturesInstitutionalInvestors",
   "description": "外資 TX + MTX/4 淨未平倉（大臺指等值口數）",
-  "updated_at_taipei": "2026-12-16T12:54:19+08:00",
-  "latest_date": "2026-12-15",
-  "latest_net_tx_equivalent": -93235.5,
-  "streak_days": 121,
+  "updated_at_taipei": "2026-12-16T17:40:32+08:00",
+  "latest_date": "2026-12-16",
+  "latest_net_tx_equivalent": -99535.75,
+  "streak_days": 122,
   "signal": "orange",
   "data": [
     {
@@ -733,6 +733,12 @@
       "tx_net": -93429,
       "mtx_net": 774,
       "net_tx_equivalent": -93235.5
+    },
+    {
+      "date": "2026-12-16",
+      "tx_net": -99571,
+      "mtx_net": 141,
+      "net_tx_equivalent": -99535.75
     }
   ]
 }
