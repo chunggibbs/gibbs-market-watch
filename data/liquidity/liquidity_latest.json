@@ -1,6 +1,6 @@
 {
-  "updated_at_utc": "2026-12-16T13:58:18Z",
-  "latest_observation_date": "2026-12-16",
+  "updated_at_utc": "2026-12-17T09:01:17Z",
+  "latest_observation_date": "2026-12-17",
   "latest_wed_benchmark": "2026-12-16",
   "overall_regime": {
     "light": "🟢",
@@ -40,6 +40,6 @@
     "HY_OAS_60D_chg_bp": null,
     "Real_10Y_pct": null,
     "Real_10Y_20D_chg_pct": null,
-    "MOVE": 92.6
+    "MOVE": 86.56
   }
 }
