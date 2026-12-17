@@ -1,0 +1,56 @@
+name: Liq Fetch One
+
+on:
+  workflow_dispatch:
+    inputs:
+      series:
+        description: "指標代號 (SP500, SOFR, IORB, HY_OAS, DFII10, RRPONTSYD, WRESBAL, WTREGEN, WALCL, MOVE)"
+        required: true
+        default: "SP500"
+      start_date:
+        description: "起始日期 (YYYY-MM-DD)"
+        required: true
+        default: "2018-01-01"
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-one:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: "requirements.txt"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run liq_fetch_one.py
+        run: |
+          python liquidity_lab/liq_fetch_one.py \
+            --series "${{ inputs.series }}" \
+            --start "${{ inputs.start_date }}"
+
+      - name: Commit and push CSV
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add liquidity_lab/data/
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore(liquidity_lab): fetch ${{ inputs.series }} from ${{ inputs.start_date }}"
+            git push
+          fi
