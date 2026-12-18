@@ -1,2 +1,4 @@
 ﻿strategy,signal_date,stock_id,close,volume_lots,turnover_5d_billion,prev_250d_low
-NewLow_250D,2026-12-16,4722,89.6,971,0.74,89.8
+NewLow_250D,2026-12-18,3131,1155.0,1000,7.9,1170.0
+NewLow_250D,2026-12-18,1308,10.75,1162,0.12,10.85
+Short_FilterC,2026-12-18,2474,192.0,4058,5.12,178.5
