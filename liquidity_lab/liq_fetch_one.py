@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import io
+import os
 from pathlib import Path
 import time
 
@@ -24,31 +25,91 @@ SERIES_CONFIG: dict[str, dict[str, object]] = {
 }
 
 
-def fetch_fred_one(fred_id: str, start_date: str, timeout: int = 40, retries: int = 3) -> pd.Series:
-    urls = [
-        f"https://fred.stlouisfed.org/graph/csvdownload.csv?id={fred_id}",
-        f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={fred_id}",
-    ]
-    headers = {"User-Agent": "Mozilla/5.0"}
+def _series_from_df(dates: pd.Series, values: pd.Series, start_date: str) -> pd.Series:
+    df = pd.DataFrame({
+        "date": pd.to_datetime(dates, errors="coerce"),
+        "value": pd.to_numeric(values, errors="coerce"),
+    }).dropna(subset=["date", "value"])
+    if df.empty:
+        return pd.Series(dtype=float)
+    s = df.groupby("date")["value"].last().sort_index()
+    return s.loc[s.index >= pd.to_datetime(start_date)]
 
+
+def fetch_fred_api(fred_id: str, start_date: str, api_key: str, timeout: int = 30, retries: int = 3) -> pd.Series:
+    url = "https://api.stlouisfed.org/fred/series/observations"
+    params = {
+        "series_id": fred_id,
+        "api_key": api_key,
+        "file_type": "json",
+        "observation_start": start_date,
+    }
+    for attempt in range(1, retries + 1):
+        try:
+            resp = requests.get(url, params=params, headers={"User-Agent": "Mozilla/5.0"}, timeout=timeout)
+            resp.raise_for_status()
+            obs = resp.json().get("observations", [])
+            if not obs:
+                return pd.Series(dtype=float)
+            obs_df = pd.DataFrame(obs)
+            return _series_from_df(obs_df["date"], obs_df["value"], start_date)
+        except Exception as exc:
+            print(f"[WARN] FRED API {fred_id} 第 {attempt}/{retries} 次失敗: {exc}")
+            if attempt < retries:
+                time.sleep(2 ** attempt)
+    return pd.Series(dtype=float)
+
+
+def fetch_fred_csv_fallback(fred_id: str, start_date: str, timeout: int = 40, retries: int = 2) -> pd.Series:
+    urls = [
+        f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={fred_id}&cosd={start_date}",
+        f"https://fred.stlouisfed.org/graph/csvdownload.csv?id={fred_id}",
+    ]
     for attempt in range(1, retries + 1):
         url = urls[(attempt - 1) % len(urls)]
         try:
-            resp = requests.get(url, headers=headers, timeout=timeout)
+            resp = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=timeout)
             resp.raise_for_status()
             df = pd.read_csv(io.StringIO(resp.text))
             date_col = "observation_date" if "observation_date" in df.columns else df.columns[0]
             val_col = fred_id if fred_id in df.columns else df.columns[1]
-            df[date_col] = pd.to_datetime(df[date_col], errors="coerce")
-            df[val_col] = pd.to_numeric(df[val_col], errors="coerce")
-            series = df.dropna(subset=[date_col]).set_index(date_col)[val_col].sort_index()
-            series = series.loc[series.index >= pd.to_datetime(start_date)].dropna()
-            return series
+            return _series_from_df(df[date_col], df[val_col], start_date)
         except Exception as exc:
-            print(f"[WARN] {fred_id} 第 {attempt}/{retries} 次抓取失敗: {exc}")
+            print(f"[WARN] FRED CSV {fred_id} 第 {attempt}/{retries} 次失敗: {exc}")
             if attempt < retries:
                 time.sleep(2 ** attempt)
     return pd.Series(dtype=float)
+
+
+def fetch_nyfed_sofr(start_date: str, timeout: int = 30) -> pd.Series:
+    try:
+        url = "https://markets.newyorkfed.org/api/rates/secured/sofr/search.json"
+        params = {"startDate": start_date}
+        resp = requests.get(url, params=params, headers={"User-Agent": "Mozilla/5.0"}, timeout=timeout)
+        resp.raise_for_status()
+        rows = resp.json().get("refRates", [])
+        if not rows:
+            return pd.Series(dtype=float)
+        df = pd.DataFrame(rows)
+        return _series_from_df(df["effectiveDate"], df["percentRate"], start_date)
+    except Exception as exc:
+        print(f"[WARN] NY Fed SOFR 抓取失敗: {exc}")
+        return pd.Series(dtype=float)
+
+
+def fetch_fred_one(fred_id: str, start_date: str) -> pd.Series:
+    api_key = os.getenv("FRED_API_KEY", "").strip()
+    if api_key:
+        s = fetch_fred_api(fred_id, start_date=start_date, api_key=api_key)
+        if not s.empty:
+            return s
+
+    if fred_id == "SOFR":
+        s = fetch_nyfed_sofr(start_date=start_date)
+        if not s.empty:
+            return s
+
+    return fetch_fred_csv_fallback(fred_id, start_date=start_date)
 
 
 def fetch_yahoo_one(ticker: str, start_date: str, timeout: int = 30) -> pd.Series:
