@@ -308,11 +308,23 @@
       });
     }
 
-    function fmtPct(v) {
+    function fmtRatioPct(v) {
       if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
       const n = Number(v);
       const pct = Math.abs(n) <= 1 ? n * 100 : n;
       return `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%`;
+    }
+
+    function fmtSignedPct(v) {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return "—";
+      return `${n >= 0 ? "+" : ""}${n.toFixed(2)}%`;
+    }
+
+    function fmtWinPct(v) {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return "—";
+      return `${n.toFixed(1)}%`;
     }
 
     async function init() {
@@ -353,7 +365,7 @@
         tight === 0 ? "寬鬆順風" : tight === 1 ? "常態微緊（正常操作）" : tight === 2 ? "偏緊警戒" : "高度轉緊";
 
       document.getElementById("liqVal").textContent = Number.isFinite(netLiq) ? `${netLiq.toFixed(1)} B` : "—";
-      document.getElementById("liqSub").textContent = `20D 變化：${fmtPct(chg20)}`;
+      document.getElementById("liqSub").textContent = `20D 變化：${fmtRatioPct(chg20)}`;
       document.getElementById("liqStatus").innerHTML =
         chg20 < 0 ? '<span class="dot-red">● 紅燈</span>' : '<span class="dot-green">● 綠燈</span>';
 
@@ -478,17 +490,18 @@
 
       const summaryRows = parseCSV(summaryText);
       const tbody = document.getElementById("summaryBody");
+      tbody.innerHTML = "";
       summaryRows.forEach(r => {
         const tr = document.createElement("tr");
         const cells = [
           r.Tight_Count ?? r.regime ?? "—",
           r.N ?? r.count ?? "—",
-          fmtPct(r.ret_5d_mean ?? r["5D_mean"]),
-          fmtPct(r.ret_5d_win ?? r["5D_win"]),
-          fmtPct(r.ret_20d_mean ?? r["20D_mean"]),
-          fmtPct(r.ret_20d_win ?? r["20D_win"]),
-          fmtPct(r.ret_60d_mean ?? r["60D_mean"]),
-          fmtPct(r.ret_60d_win ?? r["60D_win"])
+          fmtSignedPct(r["Mean_5D_%"] ?? r.ret_5d_mean ?? r["5D_mean"]),
+          fmtWinPct(r["WinRate_5D_%"] ?? r.ret_5d_win ?? r["5D_win"]),
+          fmtSignedPct(r["Mean_20D_%"] ?? r.ret_20d_mean ?? r["20D_mean"]),
+          fmtWinPct(r["WinRate_20D_%"] ?? r.ret_20d_win ?? r["20D_win"]),
+          fmtSignedPct(r["Mean_60D_%"] ?? r.ret_60d_mean ?? r["60D_mean"]),
+          fmtWinPct(r["WinRate_60D_%"] ?? r.ret_60d_win ?? r["60D_win"])
         ];
         cells.forEach((txt, idx) => {
           const td = document.createElement("td");
