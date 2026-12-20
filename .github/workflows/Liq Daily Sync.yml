@@ -40,7 +40,7 @@ jobs:
         run: |
           for s in SOFR IORB DFII10 RRPONTSYD WRESBAL WTREGEN WALCL MOVE; do
             echo "=== Fetching $s ==="
-            python liquidity_lab/liq_fetch_one.py --series "$s" --start-date 2018-01-01 || echo "[WARN] $s fetch failed, keep existing CSV"
+            python liquidity_lab/liq_fetch_one.py --series "$s" --start 2018-01-01 || echo "[WARN] $s fetch failed, keep existing CSV"
           done
 
       - name: Run regime alignment and backtest
