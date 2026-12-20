@@ -38,6 +38,8 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run liq_fetch_one.py
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: |
           python liquidity_lab/liq_fetch_one.py \
             --series "${{ inputs.series }}" \
