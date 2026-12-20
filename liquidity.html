@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>資金水位觀測 | Gibbs Market Watch</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --blue: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 16px;
+    }
+    .container { max-width: 1000px; margin: 0 auto; }
+    nav {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    nav a {
+      text-decoration: none;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    nav a.active {
+      color: var(--text);
+      border-color: var(--blue);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    header { margin-bottom: 16px; }
+    header h1 { font-size: 22px; margin-bottom: 4px; }
+    header p { font-size: 13px; color: var(--muted); }
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .badge-ok { background: rgba(34,197,94,0.18); color: var(--green); border: 1px solid var(--green); }
+    .badge-warn { background: rgba(245,158,11,0.18); color: var(--amber); border: 1px solid var(--amber); }
+    .badge-danger { background: rgba(239,68,68,0.18); color: var(--red); border: 1px solid var(--red); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card-title { font-size: 13px; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
+    .card-val { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+    .card-sub { font-size: 12px; color: var(--muted); }
+    .dot-green { color: var(--green); font-weight: 700; }
+    .dot-red { color: var(--red); font-weight: 700; }
+    .section-title { font-size: 16px; margin-bottom: 10px; }
+    .chart-box { height: 280px; position: relative; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 8px; text-align: center; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--muted); font-weight: 600; }
+    .neg { color: #f87171; }
+    .pos { color: #4ade80; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.6; }
+
+    /* 各指標更新日期 chips */
+    .freshness-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .fresh-chip {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .fresh-chip.stale {
+      border-color: var(--amber);
+      color: #fcd34d;
+    }
+
+    /* 可收合指標白話說明 */
+    details.glossary {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    details.glossary > summary {
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 700;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.glossary > summary::-webkit-details-marker { display: none; }
+    details.glossary > summary::after {
+      content: "展開 ＋";
+      font-size: 13px;
+      color: var(--blue);
+      font-weight: 600;
+    }
+    details.glossary[open] > summary::after { content: "收合 －"; }
+    .glossary-body { margin-top: 14px; display: grid; gap: 14px; }
+    .glossary-group h3 {
+      font-size: 14px;
+      color: var(--blue);
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+    }
+    .glossary-item {
+      padding: 8px 0;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.2);
+      font-size: 13px;
+    }
+    .glossary-item:last-child { border-bottom: none; }
+    .glossary-item strong { color: var(--text); }
+    .glossary-item p { color: var(--muted); margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a href="index.html">市場監控</a>
+      <a href="strategy.html">策略選股</a>
+      <a href="liquidity.html" class="active">資金水位觀測</a>
+    </nav>
+
+    <header>
+      <h1>美股資金水位觀測</h1>
+      <p id="updatedAt">資料載入中...</p>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div style="font-size:13px;color:var(--muted);">當前轉緊燈號（Tight_Count）</div>
+        <div id="heroTitle" style="font-size:20px;font-weight:700;margin-top:2px;">--</div>
+      </div>
+      <div id="heroBadge" class="badge badge-ok">-- / 3</div>
+    </section>
+
+    <section class="grid" id="metricsGrid">
+      <div class="card"><div class="card-title">淨流動性 (Net Liquidity)</div><div class="card-val">--</div><div class="card-sub">載入中...</div></div>
+      <div class="card"><div class="card-title">短期資金摩擦 (SOFR - IORB)</div><div class="card-val">--</div><div class="card-sub">載入中...</div></div>
+      <div class="card"><div class="card-title">債市波動 (MOVE)</div><div class="card-val">--</div><div class="card-sub">載入中...</div></div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">資料更新日期檢核（各欄位最後有效日）</div>
+      <div class="freshness-bar" id="freshnessBar">載入中...</div>
+      <p class="note">
+        ※ 週頻指標（`WALCL`、`WTREGEN`、`WRESBAL`）在日頻對齊檔中會以 `ffill()` 延續至最新交易日；若琥珀色標示代表該欄位比基準日落後超過 5 個日曆天，可對照對應 CSV 確認是否為公布節奏或抓取延遲。
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="section-title">近 1 年走勢：Net Liquidity（B USD） vs S&amp;P 500</div>
+      <div class="chart-box"><canvas id="liqChart"></canvas></div>
+    </section>
+
+    <section class="card">
+      <div class="section-title">歷史回測區分度（2021-07-29 起，S&amp;P 500 遠期報酬）</div>
+      <div class="table-wrap">
+        <table id="summaryTable">
+          <thead>
+            <tr>
+              <th>紅燈數</th>
+              <th>天數 (N)</th>
+              <th>5D 平均</th>
+              <th>5D 勝率</th>
+              <th>20D 平均</th>
+              <th>20D 勝率</th>
+              <th>60D 平均</th>
+              <th>60D 勝率</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="note">
+        ※ 轉緊條件：① Net Liquidity 20D 變化 &lt; 0% ② SOFR - IORB &gt; 0 bp ③ MOVE &gt; 60D MA。<br />
+        ※ 此濾網適合做為 5～20 天短期倉位上限參考（紅燈 ≥ 2 顆轉偏保守），不建議單獨作為 60 天放空訊號。
+      </p>
+    </section>
+
+    <details class="glossary">
+      <summary>指標白話說明（它是什麼、看什麼）</summary>
+      <div class="glossary-body">
+        <div class="glossary-group">
+          <h3>一、核心訊號（目前 3 顆紅綠燈）</h3>
+          <div class="glossary-item">
+            <strong>Net Liquidity（美元淨流動性）</strong>
+            <p><strong>是什麼：</strong><code>WALCL - WTREGEN - RRPONTSYD</code>，扣除財政部國庫存款與逆回購停泊資金後，真正流向市場的美元總量。<br /><strong>看什麼：</strong>20 天變化率。往上代表水變多、風險資產較有撐；往下代表抽水收縮。</p>
+          </div>
+          <div class="glossary-item">
+            <strong>SOFR - IORB（短端資金利差）</strong>
+            <p><strong>是什麼：</strong>隔夜擔保融資利率減去聯準會準備金利率。<br /><strong>看什麼：</strong>銀行體系是否開始搶錢。接近 0 或微負屬充裕；轉正且擴大代表短期資金摩擦升溫。</p>
+          </div>
+          <div class="glossary-item">
+            <strong>MOVE（美債波動率指數）</strong>
+            <p><strong>是什麼：</strong>美債選擇權隱含波動率（債券版 VIX）。<br /><strong>看什麼：</strong>大資金對利率與通膨的緊張度。高於 60D MA 代表債市震盪加劇，常壓抑估值。</p>
+          </div>
+        </div>
+
+        <div class="glossary-group">
+          <h3>二、底層資金池組成（對帳與拆解用）</h3>
+          <div class="glossary-item">
+            <strong>WALCL（聯準會總資產）</strong>
+            <p><strong>是什麼：</strong>Fed 資產負債表總規模（週頻）。<strong>看什麼：</strong>QE 擴表或 QT 縮表的資金源頭水位。</p>
+          </div>
+          <div class="glossary-item">
+            <strong>WTREGEN（TGA，財政部一般帳戶）</strong>
+            <p><strong>是什麼：</strong>美國財政部在 Fed 的國庫帳戶（週頻）。<strong>看什麼：</strong>收稅發債吸走現金（上升）或支出放水（下降）。</p>
+          </div>
+          <div class="glossary-item">
+            <strong>RRPONTSYD（ON RRP，隔夜逆回購）</strong>
+            <p><strong>是什麼：</strong>貨幣市場基金等機構停泊在 Fed 的閒置資金池。<strong>看什麼：</strong>緩衝水庫深淺；見底後再遇縮表或 TGA 上升更容易壓到準備金。</p>
+          </div>
+          <div class="glossary-item">
+            <strong>WRESBAL（銀行準備金餘額）</strong>
+            <p><strong>是什麼：</strong>商業銀行放在 Fed 的準備金總額（週頻）。<strong>看什麼：</strong>銀行可動用現金底氣；逼近充足門檻時短端利率易跳升。</p>
+          </div>
+        </div>
+
+        <div class="glossary-group">
+          <h3>三、輔助確認指標（已抓好備用）</h3>
+          <div class="glossary-item">
+            <strong>SOFR / IORB</strong>
+            <p><strong>是什麼：</strong>市場隔夜抵押借款利率與 Fed 準備金底板利率。<strong>看什麼：</strong>兩者差距與資金面是否脫鉤。</p>
+          </div>
+          <div class="glossary-item">
+            <strong>DFII10（10 年期實質利率）</strong>
+            <p><strong>是什麼：</strong>扣除通膨預期後的 10 年期 TIPS 殖利率。<strong>看什麼：</strong>高估值資產的折現壓力。</p>
+          </div>
+          <div class="glossary-item">
+            <strong>HY_OAS（高收益債信用利差）</strong>
+            <p><strong>是什麼：</strong>非投資等級債相對美債的風險溢價。<strong>看什麼：</strong>企業違約定價與風險偏好是否轉冷。</p>
+          </div>
+          <div class="glossary-item">
+            <strong>SP500（標普 500 指數）</strong>
+            <p><strong>是什麼：</strong>美股大型股基準指數。<strong>看什麼：</strong>作為各資金燈號遠期報酬與濾網效果的對照基準。</p>
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <script>
+    function parseCSV(text) {
+      const lines = text.trim().split(/\r?\n/);
+      const headers = lines[0].split(",");
+      return lines.slice(1).map(line => {
+        const vals = line.split(",");
+        const obj = {};
+        headers.forEach((h, i) => obj[h.trim()] = vals[i] !== undefined ? vals[i].trim() : "");
+        return obj;
+      });
+    }
+
+    function fmtPct(val, showPlus = true) {
+      const n = parseFloat(val);
+      if (isNaN(n)) return "--";
+      return `${showPlus && n > 0 ? "+" : ""}${n.toFixed(2)}%`;
+    }
+
+    function lastValidDate(rows, col) {
+      for (let i = rows.length - 1; i >= 0; i--) {
+        const v = parseFloat(rows[i][col]);
+        if (!Number.isNaN(v)) return rows[i].date;
+      }
+      return "--";
+    }
+
+    async function init() {
+      const [alignedRes, summaryRes] = await Promise.all([
+        fetch("liquidity_lab/data/regime_aligned.csv?v=" + Date.now()),
+        fetch("liquidity_lab/data/regime_summary.csv?v=" + Date.now())
+      ]);
+      const allRows = parseCSV(await alignedRes.text());
+      const aligned = allRows.filter(r =>
+        r.Net_Liq_Chg_20D !== "" && r.SOFR_IORB_Spread !== "" && r.MOVE_60D_MA !== ""
+      );
+      const summary = parseCSV(await summaryRes.text());
+
+      const latest = aligned[aligned.length - 1];
+      const baseDate = latest.date;
+      const baseMs = Date.parse(baseDate);
+
+      const netLiq = parseFloat(latest.Net_Liq);
+      const netChg = parseFloat(latest.Net_Liq_Chg_20D);
+      const spread = parseFloat(latest.SOFR_IORB_Spread);
+      const move = parseFloat(latest.MOVE);
+      const moveMA = parseFloat(latest.MOVE_60D_MA);
+
+      const tNet = netChg < 0 ? 1 : 0;
+      const tSpread = spread > 0 ? 1 : 0;
+      const tMove = move > moveMA ? 1 : 0;
+      const tight = tNet + tSpread + tMove;
+
+      document.getElementById("updatedAt").textContent =
+        `最新基準日：${baseDate}｜資料來源：FRED / liquidity_lab（已附加快取破壞參數）`;
+
+      const heroTitle = document.getElementById("heroTitle");
+      const heroBadge = document.getElementById("heroBadge");
+      heroBadge.textContent = `${tight} / 3`;
+      heroBadge.className = "badge " + (tight <= 1 ? "badge-ok" : tight === 2 ? "badge-warn" : "badge-danger");
+      heroTitle.textContent =
+        tight === 0 ? "全面寬鬆（正常操作）" :
+        tight === 1 ? "常態微緊（正常操作）" :
+        tight === 2 ? "明顯偏緊（短期降倉留意）" : "全面吃緊（暫緩追高・嚴控風險）";
+
+      document.getElementById("metricsGrid").innerHTML = `
+        <div class="card">
+          <div class="card-title"><span>淨流動性 (Net Liquidity)</span><span class="${tNet ? "dot-red" : "dot-green"}">${tNet ? "● 紅燈" : "● 綠燈"}</span></div>
+          <div class="card-val">${netLiq.toFixed(1)} B</div>
+          <div class="card-sub">20D 變化：${fmtPct(netChg)}</div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>SOFR - IORB 利差</span><span class="${tSpread ? "dot-red" : "dot-green"}">${tSpread ? "● 紅燈" : "● 綠燈"}</span></div>
+          <div class="card-val">${spread > 0 ? "+" : ""}${spread.toFixed(1)} bp</div>
+          <div class="card-sub">門檻：&gt; 0 bp 轉緊</div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>美債波動 (MOVE)</span><span class="${tMove ? "dot-red" : "dot-green"}">${tMove ? "● 紅燈" : "● 綠燈"}</span></div>
+          <div class="card-val">${move.toFixed(2)}</div>
+          <div class="card-sub">60D MA：${moveMA.toFixed(2)}</div>
+        </div>
+      `;
+
+      // 各欄位更新日期檢核
+      const checkCols = ["SP500", "Net_Liq", "WALCL", "WTREGEN", "RRPONTSYD", "WRESBAL", "SOFR", "IORB", "MOVE"];
+      document.getElementById("freshnessBar").innerHTML = checkCols.map(col => {
+        const d = lastValidDate(allRows, col);
+        const diffDays = d !== "--" ? (baseMs - Date.parse(d)) / 86400000 : 999;
+        const staleClass = diffDays > 5 ? " stale" : "";
+        return `<span class="fresh-chip${staleClass}">${col}：${d}</span>`;
+      }).join("");
+
+      // 近 252 個交易日走勢
+      const recent = aligned.slice(-252);
+      new Chart(document.getElementById("liqChart"), {
+        type: "line",
+        data: {
+          labels: recent.map(r => r.date),
+          datasets: [
+            {
+              label: "Net Liquidity (B USD)",
+              data: recent.map(r => parseFloat(r.Net_Liq)),
+              borderColor: "#38bdf8",
+              borderWidth: 2,
+              pointRadius: 0,
+              yAxisID: "y"
+            },
+            {
+              label: "S&P 500",
+              data: recent.map(r => parseFloat(r.SP500)),
+              borderColor: "#f59e0b",
+              borderWidth: 2,
+              pointRadius: 0,
+              yAxisID: "y1"
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: { legend: { labels: { color: "#cbd5e1" } } },
+          scales: {
+            x: { ticks: { color: "#94a3b8", maxTicksLimit: 6 }, grid: { color: "rgba(148,163,184,0.1)" } },
+            y: { position: "left", ticks: { color: "#38bdf8" }, grid: { color: "rgba(148,163,184,0.1)" } },
+            y1: { position: "right", ticks: { color: "#f59e0b" }, grid: { drawOnChartArea: false } }
+          }
+        }
+      });
+
+      // 填入回測摘要表
+      const tbody = document.querySelector("#summaryTable tbody");
+      tbody.innerHTML = summary.map(r => {
+        const cls = v => parseFloat(v) < 0 ? "neg" : "pos";
+        return `
+          <tr>
+            <td><strong>${r.Tight_Count}</strong></td>
+            <td>${r.N}</td>
+            <td class="${cls(r["Mean_5D_%"])}">${fmtPct(r["Mean_5D_%"])}</td>
+            <td>${r["WinRate_5D_%"]}%</td>
+            <td class="${cls(r["Mean_20D_%"])}">${fmtPct(r["Mean_20D_%"])}</td>
+            <td>${r["WinRate_20D_%"]}%</td>
+            <td class="${cls(r["Mean_60D_%"])}">${fmtPct(r["Mean_60D_%"])}</td>
+            <td>${r["WinRate_60D_%"]}%</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    init().catch(err => {
+      document.getElementById("updatedAt").textContent = "資料載入失敗：" + err.message;
+    });
+  </script>
+</body>
+</html>
