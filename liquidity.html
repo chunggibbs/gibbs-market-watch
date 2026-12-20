@@ -260,7 +260,7 @@
 
   <script>
     const COLS = {
-      date: "Date",
+      date: "date",
       sp500: "SP500",
       netLiq: "Net_Liq",
       netLiq20Chg: "Net_Liq_Chg_20D",
@@ -281,6 +281,10 @@
         const row = {};
         headers.forEach((h, i) => {
           const raw = (parts[i] ?? "").trim();
+          if (h === COLS.date) {
+            row[h] = raw;
+            return;
+          }
           const num = Number(raw);
           row[h] = raw !== "" && !Number.isNaN(num) ? num : raw;
         });
@@ -295,7 +299,7 @@
         let count = 0;
         for (let j = idx + 1 - windowSize; j <= idx; j++) {
           const v = Number(values[j]);
-          if (!Number.isNaN(v)) {
+          if (Number.isFinite(v)) {
             sum += v;
             count += 1;
           }
@@ -314,8 +318,14 @@
     async function init() {
       const bust = Date.now();
       const [alignedText, summaryText] = await Promise.all([
-        fetch(`liquidity_lab/data/regime_aligned.csv?v=${bust}`).then(r => r.text()),
-        fetch(`liquidity_lab/data/regime_summary.csv?v=${bust}`).then(r => r.text())
+        fetch(`liquidity_lab/data/regime_aligned.csv?v=${bust}`).then(r => {
+          if (!r.ok) throw new Error(`regime_aligned.csv HTTP ${r.status}`);
+          return r.text();
+        }),
+        fetch(`liquidity_lab/data/regime_summary.csv?v=${bust}`).then(r => {
+          if (!r.ok) throw new Error(`regime_summary.csv HTTP ${r.status}`);
+          return r.text();
+        })
       ]);
 
       const rows = parseCSV(alignedText);
@@ -325,38 +335,46 @@
       document.getElementById("subtitle").textContent =
         `最新基準日：${baseDate}｜資料來源：FRED / liquidity_lab（已附加快取破壞參數）`;
 
-      const tight = Number(latest[COLS.tightCount] ?? 0);
+      const netLiq = Number(latest[COLS.netLiq]);
+      const chg20 = Number(latest[COLS.netLiq20Chg]);
+      const spread = Number(latest[COLS.spread]);
+      const move = Number(latest[COLS.move]);
+      const move60 = Number(latest[COLS.move60Ma]);
+
+      const hasTightCol = Object.prototype.hasOwnProperty.call(latest, COLS.tightCount)
+        && latest[COLS.tightCount] !== ""
+        && Number.isFinite(Number(latest[COLS.tightCount]));
+      const tight = hasTightCol
+        ? Number(latest[COLS.tightCount])
+        : (chg20 < 0 ? 1 : 0) + (spread > 0 ? 1 : 0) + (move > move60 ? 1 : 0);
+
       document.getElementById("regimeBadge").textContent = `${tight} / 3`;
       document.getElementById("regimeTitle").textContent =
         tight === 0 ? "寬鬆順風" : tight === 1 ? "常態微緊（正常操作）" : tight === 2 ? "偏緊警戒" : "高度轉緊";
 
-      const netLiq = Number(latest[COLS.netLiq]);
-      const chg20 = Number(latest[COLS.netLiq20Chg]);
-      document.getElementById("liqVal").textContent = `${netLiq.toFixed(1)} B`;
+      document.getElementById("liqVal").textContent = Number.isFinite(netLiq) ? `${netLiq.toFixed(1)} B` : "—";
       document.getElementById("liqSub").textContent = `20D 變化：${fmtPct(chg20)}`;
       document.getElementById("liqStatus").innerHTML =
         chg20 < 0 ? '<span class="dot-red">● 紅燈</span>' : '<span class="dot-green">● 綠燈</span>';
 
-      const spread = Number(latest[COLS.spread]);
-      document.getElementById("spreadVal").textContent = `${spread >= 0 ? "+" : ""}${spread.toFixed(1)} bp`;
+      document.getElementById("spreadVal").textContent = Number.isFinite(spread)
+        ? `${spread >= 0 ? "+" : ""}${spread.toFixed(1)} bp`
+        : "—";
       document.getElementById("spreadStatus").innerHTML =
         spread > 0 ? '<span class="dot-red">● 紅燈</span>' : '<span class="dot-green">● 綠燈</span>';
 
-      const move = Number(latest[COLS.move]);
-      const move60 = Number(latest[COLS.move60Ma]);
-      document.getElementById("moveVal").textContent = move.toFixed(2);
-      document.getElementById("moveSub").textContent = `60D MA：${move60.toFixed(2)}`;
+      document.getElementById("moveVal").textContent = Number.isFinite(move) ? move.toFixed(2) : "—";
+      document.getElementById("moveSub").textContent = `60D MA：${Number.isFinite(move60) ? move60.toFixed(2) : "—"}`;
       document.getElementById("moveStatus").innerHTML =
         move > move60 ? '<span class="dot-red">● 紅燈</span>' : '<span class="dot-green">● 綠燈</span>';
 
-      // 日期檢核列
       const baseMs = Date.parse(baseDate);
       const chipsEl = document.getElementById("dateChips");
       CHECK_COLS.forEach(col => {
         let lastDate = "—";
         for (let i = rows.length - 1; i >= 0; i--) {
           const val = rows[i][col];
-          if (val !== "" && val !== null && val !== undefined && !Number.isNaN(Number(val))) {
+          if (val !== "" && val !== null && val !== undefined && Number.isFinite(Number(val))) {
             lastDate = rows[i][COLS.date];
             break;
           }
@@ -370,10 +388,9 @@
         chipsEl.appendChild(div);
       });
 
-      // 完整 CSV 算 60D MA，再裁切近 1 年（避免左端缺段）
       const fullDates = rows.map(r => r[COLS.date]);
-      const fullNetLiq = rows.map(r => Number(r[COLS.netLiq]));
-      const fullSp500 = rows.map(r => Number(r[COLS.sp500]));
+      const fullNetLiq = rows.map(r => (Number.isFinite(Number(r[COLS.netLiq])) ? Number(r[COLS.netLiq]) : null));
+      const fullSp500 = rows.map(r => (Number.isFinite(Number(r[COLS.sp500])) ? Number(r[COLS.sp500]) : null));
       const fullNetLiq60MA = rollingMean(fullNetLiq, MA_WINDOW);
 
       const labels = fullDates.slice(-WINDOW_1Y);
@@ -394,6 +411,7 @@
               borderColor: "#38bdf8",
               borderWidth: 2,
               pointRadius: 0,
+              spanGaps: true,
               tension: 0.1
             },
             {
@@ -404,6 +422,7 @@
               borderWidth: 1.75,
               borderDash: [6, 4],
               pointRadius: 0,
+              spanGaps: true,
               tension: 0.25
             },
             {
@@ -413,6 +432,7 @@
               borderColor: "#f59e0b",
               borderWidth: 1.8,
               pointRadius: 0,
+              spanGaps: true,
               tension: 0.1
             }
           ]
@@ -456,7 +476,6 @@
         chart.update();
       });
 
-      // 回測摘要表
       const summaryRows = parseCSV(summaryText);
       const tbody = document.getElementById("summaryBody");
       summaryRows.forEach(r => {
@@ -483,6 +502,7 @@
     }
 
     init().catch(err => {
+      console.error(err);
       document.getElementById("subtitle").textContent = `載入失敗：${err.message}`;
     });
   </script>
