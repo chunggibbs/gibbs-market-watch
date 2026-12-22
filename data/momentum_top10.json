@@ -1,148 +1,148 @@
 {
-  "as_of": "2026-12-21",
+  "as_of": "2026-12-22",
   "periods": {
     "1M": [
       {
         "rank": 1,
         "stock_id": "5490",
         "name": "同亨",
-        "return_pct": 103.85,
+        "return_pct": 129.26,
         "repeat_count": 3
       },
       {
         "rank": 2,
-        "stock_id": "7765",
-        "name": "中華資安",
-        "return_pct": 100.35,
-        "repeat_count": 3
+        "stock_id": "3529",
+        "name": "力旺",
+        "return_pct": 118.75,
+        "repeat_count": 1
       },
       {
         "rank": 3,
-        "stock_id": "6614",
-        "name": "資拓宏宇",
-        "return_pct": 97.18,
+        "stock_id": "6245",
+        "name": "立端",
+        "return_pct": 115.34,
         "repeat_count": 3
       },
       {
         "rank": 4,
-        "stock_id": "6245",
-        "name": "立端",
-        "return_pct": 94.44,
+        "stock_id": "4174",
+        "name": "浩鼎",
+        "return_pct": 100.15,
         "repeat_count": 3
       },
       {
         "rank": 5,
-        "stock_id": "3529",
-        "name": "力旺",
-        "return_pct": 88.4,
-        "repeat_count": 1
+        "stock_id": "7714",
+        "name": "創泓科技",
+        "return_pct": 97.66,
+        "repeat_count": 2
       },
       {
         "rank": 6,
-        "stock_id": "6690",
-        "name": "安碁資訊",
-        "return_pct": 83.46,
+        "stock_id": "7765",
+        "name": "中華資安",
+        "return_pct": 97.43,
         "repeat_count": 3
       },
       {
         "rank": 7,
-        "stock_id": "7767",
-        "name": "仁大資訊",
-        "return_pct": 82.51,
-        "repeat_count": 3
-      },
-      {
-        "rank": 8,
-        "stock_id": "8234",
-        "name": "新漢",
-        "return_pct": 80.79,
+        "stock_id": "4576",
+        "name": "大銀微系統",
+        "return_pct": 90.69,
         "repeat_count": 1
       },
       {
-        "rank": 9,
-        "stock_id": "4174",
-        "name": "浩鼎",
-        "return_pct": 77.73,
+        "rank": 8,
+        "stock_id": "6690",
+        "name": "安碁資訊",
+        "return_pct": 87.5,
         "repeat_count": 3
       },
       {
+        "rank": 9,
+        "stock_id": "8234",
+        "name": "新漢",
+        "return_pct": 85.75,
+        "repeat_count": 1
+      },
+      {
         "rank": 10,
-        "stock_id": "4576",
-        "name": "大銀微系統",
-        "return_pct": 74.72,
+        "stock_id": "1795",
+        "name": "美時",
+        "return_pct": 82.32,
         "repeat_count": 1
       }
     ],
     "3M": [
       {
         "rank": 1,
-        "stock_id": "4174",
-        "name": "浩鼎",
-        "return_pct": 306.41,
-        "repeat_count": 3
+        "stock_id": "6751",
+        "name": "智聯服務",
+        "return_pct": Infinity,
+        "repeat_count": 1
       },
       {
         "rank": 2,
-        "stock_id": "2466",
-        "name": "冠西電",
-        "return_pct": 258.44,
-        "repeat_count": 2
+        "stock_id": "4174",
+        "name": "浩鼎",
+        "return_pct": 306.44,
+        "repeat_count": 3
       },
       {
         "rank": 3,
-        "stock_id": "8099",
-        "name": "大世科",
-        "return_pct": 199.5,
+        "stock_id": "2466",
+        "name": "冠西電",
+        "return_pct": 228.63,
         "repeat_count": 2
       },
       {
         "rank": 4,
-        "stock_id": "7765",
-        "name": "中華資安",
-        "return_pct": 135.27,
-        "repeat_count": 3
+        "stock_id": "8099",
+        "name": "大世科",
+        "return_pct": 184.3,
+        "repeat_count": 2
       },
       {
         "rank": 5,
-        "stock_id": "6614",
-        "name": "資拓宏宇",
-        "return_pct": 134.36,
+        "stock_id": "7765",
+        "name": "中華資安",
+        "return_pct": 152.67,
         "repeat_count": 3
       },
       {
         "rank": 6,
-        "stock_id": "5490",
-        "name": "同亨",
-        "return_pct": 107.84,
+        "stock_id": "6614",
+        "name": "資拓宏宇",
+        "return_pct": 134.88,
         "repeat_count": 3
       },
       {
         "rank": 7,
-        "stock_id": "7767",
-        "name": "仁大資訊",
-        "return_pct": 105.79,
+        "stock_id": "5490",
+        "name": "同亨",
+        "return_pct": 124.31,
         "repeat_count": 3
       },
       {
         "rank": 8,
-        "stock_id": "6925",
-        "name": "意藍",
-        "return_pct": 104.79,
-        "repeat_count": 2
+        "stock_id": "6690",
+        "name": "安碁資訊",
+        "return_pct": 110.08,
+        "repeat_count": 3
       },
       {
         "rank": 9,
-        "stock_id": "6690",
-        "name": "安碁資訊",
-        "return_pct": 103.33,
-        "repeat_count": 3
+        "stock_id": "6697",
+        "name": "東捷資訊",
+        "return_pct": 98.54,
+        "repeat_count": 2
       },
       {
         "rank": 10,
-        "stock_id": "2471",
-        "name": "資通",
-        "return_pct": 88.31,
-        "repeat_count": 3
+        "stock_id": "7767",
+        "name": "仁大資訊",
+        "return_pct": 95.71,
+        "repeat_count": 2
       }
     ]
   }
