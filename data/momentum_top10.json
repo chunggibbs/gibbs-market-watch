@@ -78,7 +78,7 @@
         "rank": 1,
         "stock_id": "6751",
         "name": "智聯服務",
-        "return_pct": Infinity,
+        "return_pct": null,
         "repeat_count": 1
       },
       {
