@@ -1,34 +1,106 @@
 {
   "as_of": "2026-12-24",
   "periods": {
+    "10D": [
+      {
+        "rank": 1,
+        "stock_id": "8272",
+        "name": "全景軟體",
+        "return_pct": 76.49,
+        "repeat_count": 4
+      },
+      {
+        "rank": 2,
+        "stock_id": "7765",
+        "name": "中華資安",
+        "return_pct": 65.38,
+        "repeat_count": 4
+      },
+      {
+        "rank": 3,
+        "stock_id": "5388",
+        "name": "中磊",
+        "return_pct": 58.24,
+        "repeat_count": 3
+      },
+      {
+        "rank": 4,
+        "stock_id": "4174",
+        "name": "浩鼎",
+        "return_pct": 50.94,
+        "repeat_count": 4
+      },
+      {
+        "rank": 5,
+        "stock_id": "3596",
+        "name": "智易",
+        "return_pct": 47.52,
+        "repeat_count": 1
+      },
+      {
+        "rank": 6,
+        "stock_id": "6416",
+        "name": "瑞祺電通",
+        "return_pct": 46.28,
+        "repeat_count": 3
+      },
+      {
+        "rank": 7,
+        "stock_id": "6614",
+        "name": "資拓宏宇",
+        "return_pct": 45.26,
+        "repeat_count": 4
+      },
+      {
+        "rank": 8,
+        "stock_id": "1795",
+        "name": "美時",
+        "return_pct": 41.7,
+        "repeat_count": 2
+      },
+      {
+        "rank": 9,
+        "stock_id": "6285",
+        "name": "啟碁",
+        "return_pct": 40.66,
+        "repeat_count": 1
+      },
+      {
+        "rank": 10,
+        "stock_id": "6588",
+        "name": "東典光電",
+        "return_pct": 38.44,
+        "repeat_count": 1
+      }
+    ],
     "1M": [
       {
         "rank": 1,
         "stock_id": "8272",
         "name": "全景軟體",
         "return_pct": 187.66,
-        "repeat_count": 3
+        "repeat_count": 4
       },
       {
         "rank": 2,
         "stock_id": "4174",
         "name": "浩鼎",
         "return_pct": 144.27,
-        "repeat_count": 3
+        "repeat_count": 4
       },
       {
         "rank": 3,
         "stock_id": "7765",
         "name": "中華資安",
         "return_pct": 136.02,
-        "repeat_count": 3
+        "repeat_count": 4
       },
       {
         "rank": 4,
         "stock_id": "6245",
         "name": "立端",
         "return_pct": 103.83,
-        "repeat_count": 3
+        "repeat_count": 4
       },
       {
         "rank": 5,
@@ -70,7 +142,7 @@
         "stock_id": "6614",
         "name": "資拓宏宇",
         "return_pct": 83.71,
-        "repeat_count": 3
+        "repeat_count": 4
       }
     ],
     "3M": [
@@ -79,14 +151,14 @@
         "stock_id": "4174",
         "name": "浩鼎",
         "return_pct": 348.81,
-        "repeat_count": 3
+        "repeat_count": 4
       },
       {
         "rank": 2,
         "stock_id": "8272",
         "name": "全景軟體",
         "return_pct": 238.17,
-        "repeat_count": 3
+        "repeat_count": 4
       },
       {
         "rank": 3,
@@ -100,7 +172,7 @@
         "stock_id": "7765",
         "name": "中華資安",
         "return_pct": 190.3,
-        "repeat_count": 3
+        "repeat_count": 4
       },
       {
         "rank": 5,
@@ -114,7 +186,7 @@
         "stock_id": "6614",
         "name": "資拓宏宇",
         "return_pct": 131.01,
-        "repeat_count": 3
+        "repeat_count": 4
       },
       {
         "rank": 7,
