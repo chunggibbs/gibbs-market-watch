@@ -10,7 +10,7 @@ main{width:min(100%,650px);text-align:center}h1{font-size:clamp(26px,6vw,40px);l
 .nav-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:6px;margin:0 auto 24px;background:#162232;border-radius:14px;border:1px solid #29384d}
 .nav-tab{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 6px;border-radius:10px;color:#a6b7cc;text-decoration:none;font-size:clamp(12px,2.8vw,15px);font-weight:700;letter-spacing:.04em;white-space:nowrap;transition:background .15s,color .15s}
 .nav-tab:hover{color:#fff;background:#1e293b}
-.nav-tab.active{background:#25354c;color:#fff;box-shadow:0 2px 10px #0004}Ａ
+.nav-tab.active{background:#25354c;color:#fff;box-shadow:0 2px 10px #0004}
 .card{background:#1e293b;border-radius:18px;padding:clamp(26px,7vw,55px);box-shadow:0 12px 40px #0004}
 .caption{color:#b7c8de;letter-spacing:.15em;font-size:17px}.rate{font-size:clamp(48px,7vw,72px);font-weight:750;letter-spacing:.015em;margin:0;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rate-line{display:flex;align-items:center;justify-content:center;gap:24px;margin:28px 0 30px;flex-wrap:wrap}
@@ -53,6 +53,25 @@ main{width:min(100%,650px);text-align:center}h1{font-size:clamp(26px,6vw,40px);l
 .margin-change.negative{color:#7fbaff}
 .margin-detail{color:#b7c8de;font-size:14px;margin-top:10px}
 @media(max-width:390px){.margin-card{padding:25px 12px}}
+
+/* 雜項監控面板 */
+.misc-card{margin-top:22px;padding:30px 22px;text-align:left}
+.misc-header{text-align:center;margin-bottom:18px}
+.misc-title{font-size:18px;font-weight:750;letter-spacing:.08em;color:#e8f2ff}
+.misc-sub{font-size:12px;color:#9cb0c9;margin-top:4px}
+.misc-item{padding:16px;border-radius:14px;background:#142033;border:1px solid #2b3c54}
+.misc-item-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.misc-item-name{font-size:16px;font-weight:750;color:#fff}
+.misc-badge{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:#25354c;color:#c7d8ec;font-variant-numeric:tabular-nums}
+.misc-badge.alert{background:#52232c;color:#ffd6dc;border:1px solid #b54556}
+.misc-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.misc-metric{padding:10px 12px;border-radius:10px;background:#1b283c}
+.misc-metric-label{font-size:12px;color:#9cb0c9}
+.misc-metric-val{font-size:16px;font-weight:750;margin-top:3px;font-variant-numeric:tabular-nums}
+.misc-metric-val.loss{color:#ff7a8a}
+.misc-sub-list{margin-top:10px;font-size:13px;color:#b7c8de;line-height:1.6}
+.misc-expiry-alert{margin-top:12px;padding:12px;border-radius:10px;border:1px solid #c94a5a;background:#4a1f29;color:#ffe5e8;font-size:13px;font-weight:700;line-height:1.55}
+@media(max-width:480px){.misc-metrics{grid-template-columns:1fr}}
 </style>
 </head>
 <body><main><header><h1>GIBBS MARKET WATCH</h1><p>Financial Market Dashboard</p></header>
@@ -99,6 +118,30 @@ main{width:min(100%,650px);text-align:center}h1{font-size:clamp(26px,6vw,40px);l
 <div class="chart-panel" id="chart-margin" hidden><p class="chart-heading">最近 20 個交易日融資餘額</p><div class="chart-canvas"></div><div class="chart-tooltip" aria-live="polite"></div><div class="chart-legend"></div></div>
 <div class="institution-date" id="margin-date">最新資料日期：—</div>
 <div class="note">資料來源：FinMind · 週一至週五台灣時間21:00排程更新<br>單位：新台幣億元；每日增減＝今日餘額－昨日餘額。</div>
+</section>
+<section class="card misc-card" id="misc-card" aria-labelledby="misc-title">
+<div class="misc-header">
+  <div class="misc-title" id="misc-title">雜項監控面板</div>
+  <div class="misc-sub">到期提醒 · 特殊部位 · 專案追蹤</div>
+</div>
+<div id="misc-items">
+  <div class="misc-item">
+    <div class="misc-item-top">
+      <div class="misc-item-name">UBS 結構債到期接股試算（$50K）</div>
+      <span class="misc-badge" id="ubs-countdown">讀取中…</span>
+    </div>
+    <div class="misc-metrics">
+      <div class="misc-metric"><div class="misc-metric-label">接股狀態 / 標的</div><div class="misc-metric-val" id="ubs-assigned">—</div></div>
+      <div class="misc-metric"><div class="misc-metric-label">承接價 / 現價</div><div class="misc-metric-val" id="ubs-prices">—</div></div>
+      <div class="misc-metric"><div class="misc-metric-label">交割股數 / 找零</div><div class="misc-metric-val" id="ubs-shares">—</div></div>
+      <div class="misc-metric"><div class="misc-metric-label">本金損益</div><div class="misc-metric-val" id="ubs-loss">—</div></div>
+    </div>
+    <div class="misc-sub-list" id="ubs-basket">籃子最新收盤：讀取資料中…</div>
+    <div class="misc-expiry-alert" id="ubs-expiry-alert" hidden></div>
+  </div>
+</div>
+<div class="institution-date" id="misc-date">資料基準日：—</div>
+<div class="note" style="text-align:center">資料來源：us_stock_data / ubs_latest_maturity_check.json<br>到期日後一天（2027-02-20）起自動提示清理清單。</div>
 </section></main>
 <script>
 window.chartData={};
@@ -137,7 +180,6 @@ window.chartData={};
    const light=document.createElement('span');light.className='light';light.setAttribute('aria-hidden','true');
    const label=document.createElement('span');label.textContent=state;
    stateBox.append(light,label);row.append(title,amount,stateBox);
-   // Python 預先計算警示；僅顯示與最新交易日相符的外資警示。
    if(key==='foreign_investor'){
     const alert=payload.foreign_sell_alert;
     if(alert?.triggered===true && alert.date===latest.date && typeof alert.message==='string' && alert.message){
@@ -184,7 +226,6 @@ window.chartData={};
   document.getElementById('futures-date').textContent='最新資料日期：'+latest.date;
  }catch(error){status.textContent='期貨資料尚未就緒';document.getElementById('futures-date').textContent=error.message;}
 })();
-
 (async()=>{
  const card=document.getElementById('large-traders-card');
  const status=document.getElementById('large-traders-status');
@@ -195,7 +236,7 @@ window.chartData={};
   window.chartData.large=payload;
   if(payload.futures_id!=='TX'||payload.contract_type!=='all')throw Error('商品或契約範圍不符');
   if(!Array.isArray(payload.data)||!payload.data.length)throw Error('資料為空');
-  const records=payload.data.filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&Number.isFinite(Number(r.buy_top10))&&Number.isFinite(Number(r.sell_top10))&&Number.isFinite(Number(r.net))&&Number.isFinite(Number(r.net))&&Number(r.buy_top10)-Number(r.sell_top10)===Number(r.net)).sort((a,b)=>a.date.localeCompare(b.date));
+  const records=payload.data.filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&Number.isFinite(Number(r.buy_top10))&&Number.isFinite(Number(r.sell_top10))&&Number.isFinite(Number(r.net))&&Number(r.buy_top10)-Number(r.sell_top10)===Number(r.net)).sort((a,b)=>a.date.localeCompare(b.date));
   if(!records.length)throw Error('沒有有效交易日');
   const latest=records[records.length-1];
   const net=Number(latest.net),direction=Math.sign(net);
@@ -211,8 +252,6 @@ window.chartData={};
   document.getElementById('large-traders-date').textContent='最新資料日期：'+latest.date;
  }catch(error){status.textContent='前十大交易人資料尚未就緒';document.getElementById('large-traders-date').textContent=error.message;}
 })();
-
-// Taiwan market-wide margin financing balance.
 (async()=>{
  const valueEl=document.getElementById('margin-value');
  const changeEl=document.getElementById('margin-change');
@@ -241,6 +280,65 @@ window.chartData={};
  }catch(error){
   changeEl.textContent='融資資料尚未就緒';
   dateEl.textContent=error.message;
+ }
+})();
+
+// 雜項監控面板：UBS 結構債到期接股試算 + 倒數與到期清理提醒
+(async()=>{
+ const url='https://raw.githubusercontent.com/chunggibbs/us_stock_data/main/ubs_latest_maturity_check.json?v='+Date.now();
+ const badge=document.getElementById('ubs-countdown');
+ const assignedEl=document.getElementById('ubs-assigned');
+ const pricesEl=document.getElementById('ubs-prices');
+ const sharesEl=document.getElementById('ubs-shares');
+ const lossEl=document.getElementById('ubs-loss');
+ const basketEl=document.getElementById('ubs-basket');
+ const alertEl=document.getElementById('ubs-expiry-alert');
+ const dateEl=document.getElementById('misc-date');
+ try{
+  const res=await fetch(url,{cache:'no-store'});
+  if(!res.ok)throw Error('無法取得 UBS JSON');
+  const d=await res.json();
+  const matStr=d.maturity_date||'2027-02-19';
+  const remStr=d.cleanup_reminder_date||'2027-02-20';
+  const today=new Date();
+  const todayUTC=Date.UTC(today.getFullYear(),today.getMonth(),today.getDate());
+  const [my,mm,md]=matStr.split('-').map(Number);
+  const matUTC=Date.UTC(my,mm-1,md);
+  const daysLeft=Number.isFinite(Number(d.days_to_maturity))?Number(d.days_to_maturity):Math.round((matUTC-todayUTC)/86400000);
+  const [ry,rm,rd]=remStr.split('-').map(Number);
+  const remUTC=Date.UTC(ry,rm-1,rd);
+  const isExpired=Boolean(d.is_expired)||(todayUTC>=remUTC);
+
+  badge.textContent=isExpired?'已到期（需清理）':`剩 ${daysLeft} 天`;
+  badge.classList.toggle('alert',isExpired);
+
+  assignedEl.textContent=d.received_stock?`是 · ${d.assigned_stock||'—'}`:'否（現金贖回）';
+  const strike=Number(d.strike_price);
+  const cur=Number(d.current_price);
+  pricesEl.textContent=(Number.isFinite(strike)?'$'+strike.toFixed(3):'—')+' / '+(Number.isFinite(cur)?'$'+cur.toFixed(2):'—');
+
+  const shares=Number(d.shares_5u||0);
+  const remCash=Number(d.cash_remainder_usd||0);
+  sharesEl.textContent=`${shares.toLocaleString('zh-TW')} 股 / $${remCash.toFixed(2)}`;
+
+  const loss=Number(d.loss_usd||0);
+  const lossPct=Number(d.loss_pct||0);
+  lossEl.textContent=`${loss>=0?'+':''}${loss.toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2})} (${lossPct.toFixed(2)}%)`;
+  lossEl.classList.toggle('loss',loss<0);
+
+  const closes=d.closes||{};
+  const perfs=d.perf_vs_initial_pct||{};
+  basketEl.textContent=['MU','LITE','INTC'].map(k=>`${k}: ${closes[k]!==undefined?'$'+Number(closes[k]).toFixed(2):'—'} (${perfs[k]!==undefined?perfs[k]+'%':'—'})`).join(' ｜ ');
+
+  if(isExpired){
+   const files=Array.isArray(d.files_to_delete)&&d.files_to_delete.length?d.files_to_delete.join('、'):'check_ubs_maturity.py、ubs_latest_maturity_check.csv、ubs_latest_maturity_check.json';
+   alertEl.textContent=d.cleanup_reminder||`已到期（${matStr}），請刪除相關程式與檔案：${files}`;
+   alertEl.hidden=false;
+  }
+  dateEl.textContent=`資料基準日：${d.as_of_date||'—'} · 到期日：${matStr}`;
+ }catch(e){
+  badge.textContent='未就緒';
+  basketEl.textContent='UBS 監控資料尚未就緒：'+e.message;
  }
 })();
 
@@ -299,7 +397,6 @@ window.chartData={};
    config.series.forEach((z,j)=>{dots[j].setAttribute('cx',x(i));dots[j].setAttribute('cy',y(z.read(rows[i])))});
    tip.textContent=rows[i].date+' '+config.series.map(z=>z.name+' '+(z.read(rows[i])>0?'+':'')+fmt(z.read(rows[i]),key==='fx'?4:2)+config.unit).join(' ｜ ');
   }
-  // Transparent hit targets work with taps without preventing vertical page scrolling.
   rows.forEach((r,i)=>{const left=i===0?L:x(i)-(iw/(rows.length-1))/2,right=i===rows.length-1?W-R:x(i)+(iw/(rows.length-1))/2;
    const hit=el('rect',{x:left,y:T,width:right-left,height:ih,fill:'transparent',role:'button',tabindex:'0','aria-label':r.date});
    hit.addEventListener('click',()=>select(i));hit.addEventListener('pointermove',e=>{if(e.pointerType==='mouse')select(i)});
