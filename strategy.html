@@ -7,7 +7,8 @@
 :root{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:#fff;background:#101820}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:flex;justify-content:center;padding:24px}
-main{width:min(100%,650px);text-align:center}
+main{width:min(100%,880px);text-align:center}
+header,.nav-tabs,.market-tabs,.card{width:min(100%,650px);margin-left:auto;margin-right:auto}
 h1{font-size:clamp(26px,6vw,40px);letter-spacing:.12em;margin:0 0 8px}
 header p{color:#a6b7cc;margin:0 0 20px}
 
@@ -86,19 +87,20 @@ header p{color:#a6b7cc;margin:0 0 20px}
   tr:last-child td{border-bottom:0}
 }
 
-/* 1M / 3M 漲幅前 10 名區塊 */
-.momentum-card{margin-top:22px;padding:28px 20px;text-align:left}
+/* 10D / 1M / 3M 漲幅前 10 名區塊 */
+.momentum-card{width:100%;margin-top:22px;padding:28px 20px;text-align:left}
 .momentum-grid{display:grid;grid-template-columns:1fr;gap:16px}
-@media(min-width:640px){
-  .momentum-grid{grid-template-columns:1fr 1fr}
+@media(min-width:900px){
+  .momentum-grid{grid-template-columns:repeat(3,1fr)}
 }
-.momentum-col{background:#142033;border:1px solid #28384f;border-radius:14px;padding:14px}
+.momentum-col{background:#142033;border:1px solid #28384f;border-radius:14px;padding:14px;overflow-x:auto}
 .momentum-col h3{margin:0 0 10px;font-size:15px;color:#e6effa;letter-spacing:.04em}
 .momentum-table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
 .momentum-table th{color:#9ab0c9;font-weight:650;padding:7px 6px;border-bottom:1px solid #34445b;text-align:center;white-space:nowrap}
 .momentum-table td{padding:7px 6px;border-bottom:1px solid #243349;text-align:center;white-space:nowrap}
 .momentum-table th:nth-child(3),.momentum-table td:nth-child(3){text-align:left}
 .momentum-table tr:last-child td{border-bottom:0}
+.momentum-table tr[data-repeat="4"] td:nth-child(2){background:#FFE699;color:#111;font-weight:700;border-radius:4px}
 .momentum-table tr[data-repeat="3"] td:nth-child(2){background:#E6E6FA;color:#111;font-weight:700;border-radius:4px}
 .momentum-table tr[data-repeat="2"] td:nth-child(2){background:#FFC0CB;color:#111;font-weight:700;border-radius:4px}
 .momentum-legend{margin-top:12px;color:#9ab0c9;font-size:12px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
@@ -186,14 +188,31 @@ header p{color:#a6b7cc;margin:0 0 20px}
     <div class="winrate-alert" id="winrate-alert" role="note"></div>
   </section>
 
-  <!-- 第三層：台股動能漲幅排行（1M / 3M 前 10 名） -->
+  <!-- 第三層：台股動能漲幅排行（10D / 1M / 3M 前 10 名） -->
   <section class="card momentum-card" id="momentum-section" aria-labelledby="momentum-title">
     <div class="signals-header">
-      <h2 class="caption" id="momentum-title">台股動能漲幅排行（1M / 3M 前 10 名）</h2>
+      <h2 class="caption" id="momentum-title">台股動能漲幅排行（10D / 1M / 3M 前 10 名）</h2>
       <span class="signals-meta" id="momentum-as-of">基準日：—</span>
     </div>
 
     <div class="momentum-grid">
+      <div class="momentum-col">
+        <h3>10 個交易日前 10 名</h3>
+        <table class="momentum-table" id="tbl-momentum-10d">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>代號</th>
+              <th>名稱</th>
+              <th>漲幅</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="4">讀取中…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
       <div class="momentum-col">
         <h3>1 個月前 10 名</h3>
         <table class="momentum-table" id="tbl-momentum-1m">
@@ -230,7 +249,8 @@ header p{color:#a6b7cc;margin:0 0 20px}
     </div>
 
     <div class="momentum-legend">
-      <span class="legend-chip"><span class="legend-swatch" style="background:#E6E6FA"></span>1M/3M/6M 三榜重複</span>
+      <span class="legend-chip"><span class="legend-swatch" style="background:#FFE699"></span>四榜重複</span>
+      <span class="legend-chip"><span class="legend-swatch" style="background:#E6E6FA"></span>三榜重複</span>
       <span class="legend-chip"><span class="legend-swatch" style="background:#FFC0CB"></span>兩榜重複</span>
       <span>來源：<code>data/momentum_top10.json</code></span>
     </div>
@@ -303,10 +323,12 @@ header p{color:#a6b7cc;margin:0 0 20px}
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (momentumAsOfEl) momentumAsOfEl.textContent = `基準日：${data.as_of || '—'}`;
+      renderMomentumTable('#tbl-momentum-10d', data?.periods?.['10D']);
       renderMomentumTable('#tbl-momentum-1m', data?.periods?.['1M']);
       renderMomentumTable('#tbl-momentum-3m', data?.periods?.['3M']);
     } catch (err) {
       if (momentumAsOfEl) momentumAsOfEl.textContent = '基準日：讀取失敗';
+      renderMomentumTable('#tbl-momentum-10d', []);
       renderMomentumTable('#tbl-momentum-1m', []);
       renderMomentumTable('#tbl-momentum-3m', []);
       console.error('載入 momentum_top10.json 失敗：', err);
@@ -546,7 +568,7 @@ header p{color:#a6b7cc;margin:0 0 20px}
   btnTw.addEventListener('click', loadTW);
   btnUs.addEventListener('click', loadUS);
 
-  // 預設載入台股分頁與 1M/3M 漲幅前 10 名
+  // 預設載入台股分頁與 10D/1M/3M 漲幅前 10 名
   loadTW();
   loadMomentumTop10();
 })();
