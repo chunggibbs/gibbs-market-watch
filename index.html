@@ -2,13 +2,13 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101820"><title>Gibbs Market Watch</title>
+<meta name="theme-color" content="#101820"><title>台股總覽 · Gibbs Market Watch</title>
 <style>
 :root{font-family:system-ui,-apple-system,"Noto Sans TC",sans-serif;color:#fff;background:#101820}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px}
 main{width:min(100%,650px);text-align:center}h1{font-size:clamp(26px,6vw,40px);letter-spacing:.12em;margin:0 0 8px}header p{color:#a6b7cc;margin:0 0 20px}
-.nav-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:6px;margin:0 auto 24px;background:#162232;border-radius:14px;border:1px solid #29384d}
-.nav-tab{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 6px;border-radius:10px;color:#a6b7cc;text-decoration:none;font-size:clamp(12px,2.8vw,15px);font-weight:700;letter-spacing:.04em;white-space:nowrap;transition:background .15s,color .15s}
+.nav-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:6px;margin:0 auto 24px;background:#162232;border-radius:14px;border:1px solid #29384d}
+.nav-tab{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 4px;border-radius:10px;color:#a6b7cc;text-decoration:none;font-size:clamp(11px,2.7vw,14px);font-weight:700;letter-spacing:.02em;white-space:nowrap;transition:background .15s,color .15s}
 .nav-tab:hover{color:#fff;background:#1e293b}
 .nav-tab.active{background:#25354c;color:#fff;box-shadow:0 2px 10px #0004}
 .card{background:#1e293b;border-radius:18px;padding:clamp(26px,7vw,55px);box-shadow:0 12px 40px #0004}
@@ -76,7 +76,8 @@ main{width:min(100%,650px);text-align:center}h1{font-size:clamp(26px,6vw,40px);l
 </head>
 <body><main><header><h1>GIBBS MARKET WATCH</h1><p>Financial Market Dashboard</p></header>
 <nav class="nav-tabs" aria-label="頁面切換">
-  <a class="nav-tab active" href="index.html" aria-current="page">市場總覽</a>
+  <a class="nav-tab active" href="index.html" aria-current="page">台股總覽</a>
+  <a class="nav-tab" href="world.html">世界總覽</a>
   <a class="nav-tab" href="strategy.html">策略選股</a>
   <a class="nav-tab" href="warrant.html">認購權證</a>
   <a class="nav-tab" href="liquidity.html">資金水位</a>
