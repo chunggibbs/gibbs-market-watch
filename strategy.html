@@ -12,9 +12,9 @@ header,.nav-tabs,.market-tabs,.card{width:min(100%,650px);margin-left:auto;margi
 h1{font-size:clamp(26px,6vw,40px);letter-spacing:.12em;margin:0 0 8px}
 header p{color:#a6b7cc;margin:0 0 20px}
 
-/* 三頁面切換導覽列 */
-.nav-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:6px;margin:0 auto 14px;background:#162232;border-radius:14px;border:1px solid #29384d}
-.nav-tab{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;color:#a6b7cc;text-decoration:none;font-size:15px;font-weight:700;letter-spacing:.06em;transition:background .15s,color .15s}
+/* 五頁面切換導覽列 */
+.nav-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:6px;margin:0 auto 14px;background:#162232;border-radius:14px;border:1px solid #29384d}
+.nav-tab{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 4px;border-radius:10px;color:#a6b7cc;text-decoration:none;font-size:clamp(11px,2.7vw,14px);font-weight:700;letter-spacing:.02em;white-space:nowrap;transition:background .15s,color .15s}
 .nav-tab:hover{color:#fff;background:#1e293b}
 .nav-tab.active{background:#25354c;color:#fff;box-shadow:0 2px 10px #0004}
 
@@ -125,9 +125,11 @@ header p{color:#a6b7cc;margin:0 0 20px}
   </header>
 
   <nav class="nav-tabs" aria-label="頁面切換">
-    <a class="nav-tab" href="index.html">市場總覽</a>
+    <a class="nav-tab" href="index.html">台股總覽</a>
+    <a class="nav-tab" href="world.html">世界總覽</a>
     <a class="nav-tab active" href="strategy.html" aria-current="page">策略選股</a>
     <a class="nav-tab" href="warrant.html">認購權證</a>
+    <a class="nav-tab" href="liquidity.html">資金水位</a>
   </nav>
 
   <!-- 台股 / 美股 雙市場策略切換 -->
