@@ -1,0 +1,39 @@
+name: Update VIX Data
+
+on:
+  schedule:
+    - cron: "0 23 * * 1-5" # UTC 23:00 ≈ TST 07:00 (次日)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-vix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: pip install --upgrade pip yfinance pandas
+
+      - name: Fetch ^VIX to vix_data.json
+        run: python update_vix.py
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add vix_data.json
+          if git diff --staged --quiet; then
+            echo "No changes to vix_data.json"
+          else
+            git commit -m "chore: update vix_data.json"
+            git push
+          fi
