@@ -2,7 +2,7 @@
   "source": "FinMind",
   "dataset": "TaiwanStockTotalInstitutionalInvestors",
   "unit": "TWD 100 million (億元)",
-  "updated_at_taipei": "2026-12-30T17:35:29+08:00",
+  "updated_at_taipei": "2026-12-31T01:12:14+08:00",
   "foreign_sell_alert": {
     "type": "foreign_sell_over_threshold",
     "date": "2026-12-30",
@@ -2985,14 +2985,14 @@
     {
       "date": "2026-12-30",
       "foreign_investor": {
-        "buy_100m": 1662.6924,
-        "sell_100m": 1827.1022,
+        "buy_100m": 1706.4292,
+        "sell_100m": 1870.839,
         "net_buy_100m": -164.4098
       },
       "investment_trust": {
-        "buy_100m": 204.1977,
-        "sell_100m": 189.2749,
-        "net_buy_100m": 14.9229
+        "buy_100m": 210.1546,
+        "sell_100m": 190.5536,
+        "net_buy_100m": 19.6011
       },
       "dealer_self": {
         "buy_100m": 96.4044,
