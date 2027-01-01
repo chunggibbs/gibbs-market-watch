@@ -2,7 +2,7 @@
   "source": "FinMind",
   "dataset": "TaiwanStockTotalInstitutionalInvestors",
   "unit": "TWD 100 million (億元)",
-  "updated_at_taipei": "2027-01-01T17:35:20+08:00",
+  "updated_at_taipei": "2027-01-02T01:38:09+08:00",
   "foreign_sell_alert": {
     "type": "foreign_sell_over_threshold",
     "date": "2026-12-31",
